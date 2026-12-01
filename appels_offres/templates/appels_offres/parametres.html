@@ -1,0 +1,286 @@
+
+{% extends "appels_offres/base.html" %}
+
+{% block title %}Paramètres | Région Atsimo-Andrefana{% endblock %}
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}
+Gestion des données de référence de la plateforme.
+{% endblock %}
+
+{% block content %}
+<style>
+    .settings-panel {
+        background: #fff;
+        border: 1px solid #e7edf3;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(25, 45, 70, .05);
+        padding: 22px;
+        margin-bottom: 22px;
+    }
+
+    .settings-panel h2 {
+        color: #34465a;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .settings-panel p {
+        font-size: .84rem;
+        color: #718096;
+    }
+
+    .settings-table th {
+        color: #536579;
+        font-size: .76rem;
+        font-weight: 700;
+        letter-spacing: .035em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .settings-table td {
+        vertical-align: middle;
+    }
+
+    .settings-count {
+        display: inline-block;
+        background: #edf2f7;
+        color: #405570;
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+
+    .settings-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    @media (max-width: 767px) {
+        .settings-panel {
+            padding: 14px;
+        }
+
+        .settings-table {
+            min-width: 520px;
+        }
+    }
+</style>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- SECTEURS -->
+<div class="settings-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h2 class="mb-1">Secteurs d'activité</h2>
+            <p class="mb-0">Travaux, fournitures, services et prestations intellectuelles.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="settings-count">{{ secteurs|length }} élément(s)</span>
+            <a href="{% url 'appels_offres:creer_element_parametre' 'secteur' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover settings-table mb-0">
+            <thead>
+                <tr>
+                    <th>Nom du secteur</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for element in secteurs %}
+                    <tr>
+                        <td><strong>{{ element.nom }}</strong></td>
+                        <td>
+                            <div class="settings-actions">
+                                <a href="{% url 'appels_offres:modifier_element_parametre' 'secteur' element.id %}"
+                                   class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{% url 'appels_offres:supprimer_element_parametre' 'secteur' element.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Supprimer ce secteur ?');">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted py-3">Aucun secteur enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TYPES DE PROCEDURES -->
+<div class="settings-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h2 class="mb-1">Types de procédures</h2>
+            <p class="mb-0">Gestion des codes et des intitulés des procédures de passation.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="settings-count">{{ procedures|length }} élément(s)</span>
+            <a href="{% url 'appels_offres:creer_element_parametre' 'procedure' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover settings-table mb-0">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Intitulé</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for element in procedures %}
+                    <tr>
+                        <td><strong>{{ element.code }}</strong></td>
+                        <td>{{ element.nom }}</td>
+                        <td>
+                            <div class="settings-actions">
+                                <a href="{% url 'appels_offres:modifier_element_parametre' 'procedure' element.id %}"
+                                   class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{% url 'appels_offres:supprimer_element_parametre' 'procedure' element.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Supprimer cette procédure ?');">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-center text-muted py-3">Aucune procédure enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- REGIONS -->
+<div class="settings-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h2 class="mb-1">Régions</h2>
+            <p class="mb-0">Gestion des régions administratives de Madagascar.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="settings-count">{{ regions|length }} élément(s)</span>
+            <a href="{% url 'appels_offres:creer_element_parametre' 'region' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover settings-table mb-0">
+            <thead>
+                <tr>
+                    <th>Nom de la région</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for element in regions %}
+                    <tr>
+                        <td><strong>{{ element.nom }}</strong></td>
+                        <td>
+                            <div class="settings-actions">
+                                <a href="{% url 'appels_offres:modifier_element_parametre' 'region' element.id %}"
+                                   class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{% url 'appels_offres:supprimer_element_parametre' 'region' element.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Supprimer cette région ?');">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted py-3">Aucune région enregistrée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DISTRICTS -->
+<div class="settings-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h2 class="mb-1">Districts</h2>
+            <p class="mb-0">Gestion des districts et de leurs coordonnées géographiques.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="settings-count">{{ districts|length }} élément(s)</span>
+            <a href="{% url 'appels_offres:creer_element_parametre' 'district' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover settings-table mb-0">
+            <thead>
+                <tr>
+                    <th>District</th>
+                    <th>Région</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for element in districts %}
+                    <tr>
+                        <td><strong>{{ element.nom }}</strong></td>
+                        <td>{{ element.region.nom|default:"—" }}</td>
+                        <td>{{ element.latitude|default:"—" }}</td>
+                        <td>{{ element.longitude|default:"—" }}</td>
+                        <td>
+                            <div class="settings-actions">
+                                <a href="{% url 'appels_offres:modifier_element_parametre' 'district' element.id %}"
+                                   class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{% url 'appels_offres:supprimer_element_parametre' 'district' element.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('Supprimer ce district ?');">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">Aucun district enregistré.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

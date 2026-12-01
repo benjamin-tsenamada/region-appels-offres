@@ -1,0 +1,884 @@
+
+{% extends "appels_offres/base.html" %}
+
+{% block title %}Rapports et exports{% endblock %}
+
+{% block content %}
+<style>
+    .rapport-page {
+        color: #26364a;
+    }
+
+    .rapport-page .rapport-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        line-height: 1;
+    }
+
+    .rapport-page .rapport-icon svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .rapport-header {
+        background: linear-gradient(120deg, #172f50, #315579);
+        color: white;
+        border-radius: 14px;
+        padding: 23px 26px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 16px rgba(20, 43, 70, .12);
+    }
+
+    .rapport-header h1 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .rapport-header h1 svg {
+        width: 25px;
+        height: 25px;
+    }
+
+    .rapport-header p {
+        margin: 0;
+        color: #dbe7f3;
+        font-size: .9rem;
+    }
+
+    .rapport-card {
+        background: #fff;
+        border: 1px solid #e4eaf1;
+        border-radius: 12px;
+        padding: 21px;
+        margin-bottom: 19px;
+        box-shadow: 0 3px 12px rgba(31, 55, 80, .045);
+    }
+
+    .rapport-section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.03rem;
+        font-weight: 700;
+        color: #203b5b;
+        margin-bottom: 5px;
+    }
+
+    .rapport-section-title svg {
+        color: #3975ac;
+    }
+
+    .rapport-section-description {
+        font-size: .83rem;
+        color: #718096;
+        margin-bottom: 17px;
+    }
+
+    .rapport-group-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #315579;
+        font-size: .83rem;
+        font-weight: 700;
+        margin: 5px 0 11px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid #edf1f5;
+    }
+
+    .rapport-page .form-label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: #40536b;
+        margin-bottom: 5px;
+    }
+
+    .rapport-page .form-control,
+    .rapport-page .form-select {
+        min-height: 40px;
+        border-color: #dce4ed;
+        border-radius: 7px;
+        font-size: .85rem;
+    }
+
+    .rapport-page .form-control:focus,
+    .rapport-page .form-select:focus {
+        border-color: #6689ae;
+        box-shadow: 0 0 0 3px rgba(75, 119, 160, .12);
+    }
+
+    .rapport-page .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-radius: 7px;
+        font-size: .84rem;
+        font-weight: 600;
+        padding: 9px 14px;
+    }
+
+    .rapport-page .btn-primary {
+        background: #294d72;
+        border-color: #294d72;
+    }
+
+    .rapport-page .btn-primary:hover {
+        background: #1e3c5c;
+        border-color: #1e3c5c;
+    }
+
+    .rapport-page .btn-success {
+        background: #28745e;
+        border-color: #28745e;
+    }
+
+    .rapport-page .btn-outline-secondary {
+        border-color: #ccd5df;
+        color: #536579;
+    }
+
+    .rapport-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: center;
+    }
+
+    .rapport-indicator {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #e4eaf1;
+        border-radius: 11px;
+        padding: 17px 18px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rapport-indicator::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: #54799e;
+    }
+
+    .rapport-indicator.indicator-green::after {
+        background: #438b73;
+    }
+
+    .rapport-indicator.indicator-gold::after {
+        background: #c29a48;
+    }
+
+    .rapport-indicator-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .rapport-indicator-label {
+        color: #718096;
+        font-size: .81rem;
+        font-weight: 600;
+    }
+
+    .rapport-indicator-icon {
+        width: 37px;
+        height: 37px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #edf3f9;
+        color: #315b83;
+    }
+
+    .indicator-green .rapport-indicator-icon {
+        background: #eaf5f0;
+        color: #34785f;
+    }
+
+    .indicator-gold .rapport-indicator-icon {
+        background: #faf3e6;
+        color: #a77d2d;
+    }
+
+    .rapport-indicator-value {
+        color: #203b5b;
+        font-size: 1.48rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+    }
+
+    .rapport-indicator-note {
+        font-size: .74rem;
+        color: #8794a5;
+        margin-top: 5px;
+    }
+
+    .rapport-status-item {
+        margin-bottom: 17px;
+    }
+
+    .rapport-status-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .rapport-status-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: .84rem;
+        margin-bottom: 7px;
+    }
+
+    .rapport-status-name {
+        color: #40536b;
+        font-weight: 600;
+    }
+
+    .rapport-status-value {
+        color: #718096;
+        font-size: .79rem;
+        white-space: nowrap;
+    }
+
+    .rapport-progress {
+        height: 9px;
+        background: #edf1f5;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .rapport-progress-bar {
+        height: 100%;
+        border-radius: 20px;
+        background: #54799e;
+        min-width: 0;
+    }
+
+    .rapport-progress-bar.status-publie {
+        background: #54799e;
+    }
+
+    .rapport-progress-bar.status-en_cours {
+        background: #c29a48;
+    }
+
+    .rapport-progress-bar.status-attribue {
+        background: #438b73;
+    }
+
+    .rapport-progress-bar.status-infructueux {
+        background: #a66a70;
+    }
+
+    .rapport-table {
+        margin-bottom: 0;
+    }
+
+    .rapport-table th {
+        background: #f1f5f9;
+        color: #43566e;
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .025em;
+        white-space: nowrap;
+        padding: 12px 11px;
+        border-bottom: 1px solid #dfe7ef;
+    }
+
+    .rapport-table td {
+        font-size: .82rem;
+        color: #40536b;
+        padding: 11px;
+        vertical-align: middle;
+        border-color: #edf1f5;
+    }
+
+    .rapport-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .rapport-table .rapport-title-link {
+        display: inline-block;
+        color: #294d72;
+        font-weight: 650;
+        line-height: 1.45;
+        text-decoration: none;
+        min-width: 190px;
+    }
+
+    .rapport-table .rapport-title-link:hover {
+        color: #1768a6;
+        text-decoration: underline;
+    }
+
+    .rapport-table .rapport-authority {
+        min-width: 145px;
+        max-width: 210px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    .rapport-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .74rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .badge-publie {
+        background: #eaf1f8;
+        color: #315b83;
+    }
+
+    .badge-en-cours {
+        background: #fbf3e4;
+        color: #987127;
+    }
+
+    .badge-attribue {
+        background: #e9f4ee;
+        color: #34785f;
+    }
+
+    .badge-infructueux {
+        background: #f7ebec;
+        color: #995b62;
+    }
+
+    .rapport-muted {
+        color: #8794a5;
+    }
+
+    .rapport-result-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #edf3f9;
+        color: #315579;
+        border-radius: 20px;
+        padding: 6px 11px;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+
+    .rapport-empty {
+        text-align: center;
+        padding: 42px 15px;
+    }
+
+    .rapport-empty-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        margin: 0 auto 13px;
+        color: #54799e;
+        background: #edf3f9;
+    }
+
+    @media (max-width: 768px) {
+        .rapport-header {
+            padding: 19px;
+        }
+
+        .rapport-header h1 {
+            font-size: 1.28rem;
+        }
+
+        .rapport-card {
+            padding: 16px;
+        }
+
+        .rapport-indicator-value {
+            font-size: 1.3rem;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .rapport-header h1 {
+            font-size: 1.12rem;
+        }
+
+        .rapport-page .btn {
+            font-size: .78rem;
+            padding: 8px 10px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rapport-page *,
+        .rapport-page *::before,
+        .rapport-page *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
+</style>
+
+<div class="rapport-page">
+
+    <!-- EN-TÊTE -->
+    <div class="rapport-header">
+        <h1>
+            <span class="rapport-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 3h11l5 5v13H4z"/>
+                    <path d="M15 3v5h5"/>
+                    <path d="M8 17v-3M12 17v-6M16 17v-5"/>
+                </svg>
+            </span>
+            Rapports et analyses
+        </h1>
+        <p>
+            Consultez, analysez et exportez les données des appels d'offres
+            selon vos critères.
+        </p>
+    </div>
+
+    <!-- ERREURS -->
+    {% if erreurs %}
+        <div class="alert alert-warning border-0 shadow-sm">
+            <div class="fw-bold mb-1">Vérifiez les critères de recherche</div>
+            {% for erreur in erreurs %}
+                <div>{{ erreur }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- FILTRES -->
+    <div class="rapport-card">
+        <div class="rapport-section-title">
+            <span class="rapport-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5z"/>
+                </svg>
+            </span>
+            Filtres de recherche
+        </div>
+        <p class="rapport-section-description">
+            Affinez les résultats en combinant plusieurs critères.
+        </p>
+
+        <form method="get" action="{% url 'appels_offres:rapports' %}">
+            <div class="rapport-group-title">
+                <span class="rapport-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
+                Recherche générale
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12">
+                    <label for="rapport-q" class="form-label">Mots-clés</label>
+                    <input type="text" class="form-control" id="rapport-q" name="q"
+                           value="{{ filtres.q }}"
+                           placeholder="Titre, autorité contractante, référence ARMP...">
+                </div>
+            </div>
+
+            <div class="rapport-group-title">
+                <span class="rapport-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                Période de publication
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="date_debut" class="form-label">Date de début</label>
+                    <input type="date" class="form-control" id="date_debut"
+                           name="date_debut" value="{{ filtres.date_debut }}">
+                </div>
+                <div class="col-md-6">
+                    <label for="date_fin" class="form-label">Date de fin</label>
+                    <input type="date" class="form-control" id="date_fin"
+                           name="date_fin" value="{{ filtres.date_fin }}">
+                </div>
+            </div>
+
+            <div class="rapport-group-title">
+                <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></span>
+                Classification et procédure
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="secteur" class="form-label">Secteur</label>
+                    <select class="form-select" id="secteur" name="secteur">
+                        <option value="">Tous les secteurs</option>
+                        {% for secteur in secteurs %}
+                            <option value="{{ secteur.id }}"
+                                {% if filtres.secteur == secteur.id|stringformat:"s" %}selected{% endif %}>
+                                {{ secteur.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="procedure" class="form-label">Type de procédure</label>
+                    <select class="form-select" id="procedure" name="procedure">
+                        <option value="">Toutes les procédures</option>
+                        {% for procedure in procedures %}
+                            <option value="{{ procedure.id }}"
+                                {% if filtres.procedure == procedure.id|stringformat:"s" %}selected{% endif %}>
+                                {{ procedure.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="mode" class="form-label">Mode de passation</label>
+                    <select class="form-select" id="mode" name="mode">
+                        <option value="">Tous les modes</option>
+                        {% for mode in modes %}
+                            <option value="{{ mode }}"
+                                {% if filtres.mode == mode %}selected{% endif %}>
+                                {{ mode }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="statut" class="form-label">Statut</label>
+                    <select class="form-select" id="statut" name="statut">
+                        <option value="">Tous les statuts</option>
+                        {% for code, libelle in statuts %}
+                            <option value="{{ code }}"
+                                {% if filtres.statut == code %}selected{% endif %}>
+                                {{ libelle }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="rapport-group-title">
+                <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
+                Localisation et origine des données
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="region" class="form-label">Région</label>
+                    <select class="form-select" id="region" name="region">
+                        <option value="">Toutes les régions</option>
+                        {% for region in regions %}
+                            <option value="{{ region.nom }}"
+                                {% if filtres.region == region.nom %}selected{% endif %}>
+                                {{ region.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="district" class="form-label">District</label>
+                    <select class="form-select" id="district" name="district">
+                        <option value="">Tous les districts</option>
+                        {% for district in districts %}
+                            <option value="{{ district.id }}"
+                                {% if filtres.district == district.id|stringformat:"s" %}selected{% endif %}>
+                                {{ district.nom }}{% if district.region %} — {{ district.region.nom }}{% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="source" class="form-label">Source des données</label>
+                    <select class="form-select" id="source" name="source">
+                        <option value="">Toutes les sources</option>
+                        {% for code, libelle in sources %}
+                            <option value="{{ code }}"
+                                {% if filtres.source == code %}selected{% endif %}>
+                                {{ libelle }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="rapport-actions mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
+                    Appliquer les filtres
+                </button>
+
+                <button type="submit" class="btn btn-success"
+                        formaction="{% url 'appels_offres:exporter_rapports_csv' %}">
+                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h2l2 4 2-4h2M8 19h8"/></svg></span>
+                    Exporter en CSV
+                </button>
+
+                <a href="{% url 'appels_offres:rapports' %}"
+                   class="btn btn-outline-secondary">
+                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
+                    Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- INDICATEURS -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="rapport-indicator">
+                <div class="rapport-indicator-top">
+                    <div class="rapport-indicator-label">Nombre total d'appels d'offres</div>
+                    <div class="rapport-indicator-icon">
+                        <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></span>
+                    </div>
+                </div>
+                <div class="rapport-indicator-value">{{ total_resultats }}</div>
+                <div class="rapport-indicator-note">Selon les critères sélectionnés</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="rapport-indicator indicator-gold">
+                <div class="rapport-indicator-top">
+                    <div class="rapport-indicator-label">Montant cumulé</div>
+                    <div class="rapport-indicator-icon">
+                        <span class="rapport-icon"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M18 12h.01M12 9v6M9 12h6"/></svg></span>
+                    </div>
+                </div>
+                <div class="rapport-indicator-value">
+                    {% if montant_total %}{{ montant_total|floatformat:2 }} Ar{% else %}0,00 Ar{% endif %}
+                </div>
+                <div class="rapport-indicator-note">Somme des montants renseignés</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="rapport-indicator indicator-green">
+                <div class="rapport-indicator-top">
+                    <div class="rapport-indicator-label">Appels d'offres actifs</div>
+                    <div class="rapport-indicator-icon">
+                        <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/><circle cx="12" cy="12" r="10"/></svg></span>
+                    </div>
+                </div>
+                <div class="rapport-indicator-value">{{ total_actifs }}</div>
+                <div class="rapport-indicator-note">Publiés et en cours</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RÉPARTITION DES STATUTS -->
+    <div class="rapport-card">
+        <div class="rapport-section-title">
+            <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></span>
+            Répartition des appels d'offres par statut
+        </div>
+        <p class="rapport-section-description">
+            Distribution des résultats selon leur état de traitement.
+        </p>
+
+        {% if total_resultats %}
+            <div class="row g-4">
+                <div class="col-12">
+                    {% for element in repartition_statuts %}
+                        <div class="rapport-status-item">
+                            <div class="rapport-status-heading">
+                                <span class="rapport-status-name">{{ element.libelle }}</span>
+                                <span class="rapport-status-value">
+                                    {{ element.total }} appel{{ element.total|pluralize }}
+                                    · {{ element.pourcentage }} %
+                                </span>
+                            </div>
+                            <div class="rapport-progress">
+                                <div class="rapport-progress-bar status-{{ element.statut }}"
+                                     style="width: {{ element.pourcentage }}%;"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <p class="rapport-muted mb-0">
+                Aucune donnée disponible pour les critères sélectionnés.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="rapport-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <div class="rapport-section-title">
+                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/></svg></span>
+                    Résultats du rapport
+                </div>
+                <p class="rapport-section-description mb-0">
+                    Liste détaillée des appels d'offres correspondant aux filtres.
+                </p>
+            </div>
+            <span class="rapport-result-count">
+                {{ total_resultats }} résultat{{ total_resultats|pluralize }}
+            </span>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="small text-muted">
+                {% if total_resultats %}
+                    Affichage de <strong>{{ debut_resultats }}</strong> à
+                    <strong>{{ fin_resultats }}</strong> sur
+                    <strong>{{ total_resultats }}</strong> résultats
+                {% else %}
+                    Aucun résultat à afficher
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="small text-muted">Résultats par page :</span>
+                {% for option in options_pagination %}
+                    <a href="{{ option.url }}"
+                       class="btn btn-sm {% if option.active %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                        {{ option.value }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if appels %}
+            <div class="table-responsive">
+                <table class="table rapport-table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Autorité contractante</th>
+                            <th>Secteur</th>
+                            <th>Procédure</th>
+                            <th>District</th>
+                            <th>Publication</th>
+                            <th>Date limite</th>
+                            <th>Statut</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ao in appels %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'appels_offres:detail_appel' ao.pk %}"
+                                       class="rapport-title-link"
+                                       title="{{ ao.titre }}">
+                                        {{ ao.titre|truncatechars:75 }}
+                                    </a>
+                                </td>
+                                <td class="rapport-authority">
+                                    {{ ao.autorite_contractante|default:"—"|truncatechars:45 }}
+                                </td>
+                                <td>
+                                    {% if ao.secteur %}
+                                        {{ ao.secteur.nom }}
+                                    {% else %}
+                                        <span class="rapport-muted">Non classé</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ao.type_procedure|default:"—" }}</td>
+                                <td>{% if ao.district %}{{ ao.district.nom }}{% else %}—{% endif %}</td>
+                                <td class="text-nowrap">{{ ao.date_publication|date:"d/m/Y"|default:"—" }}</td>
+                                <td class="text-nowrap">{{ ao.date_limite|date:"d/m/Y"|default:"—" }}</td>
+                                <td>
+                                    {% if ao.statut == "publie" %}
+                                        <span class="rapport-badge badge-publie">{{ ao.get_statut_display }}</span>
+                                    {% elif ao.statut == "en_cours" %}
+                                        <span class="rapport-badge badge-en-cours">{{ ao.get_statut_display }}</span>
+                                    {% elif ao.statut == "attribue" %}
+                                        <span class="rapport-badge badge-attribue">{{ ao.get_statut_display }}</span>
+                                    {% elif ao.statut == "infructueux" %}
+                                        <span class="rapport-badge badge-infructueux">{{ ao.get_statut_display }}</span>
+                                    {% else %}
+                                        <span class="rapport-badge">{{ ao.get_statut_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {% if ao.montant %}{{ ao.montant|floatformat:2 }} Ar{% else %}—{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="rapport-empty">
+                <div class="rapport-empty-icon">
+                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
+                </div>
+                <h6 class="fw-bold text-secondary">Aucun résultat trouvé</h6>
+                <p class="text-muted small mb-0">
+                    Modifiez vos filtres ou réinitialisez la recherche.
+                </p>
+            </div>
+        {% endif %}
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-4" aria-label="Pagination des résultats">
+                <ul class="pagination pagination-sm justify-content-center flex-wrap mb-0">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ page_precedente_url }}" aria-label="Page précédente">Précédent</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+                    {% endif %}
+
+                    {% for element in pages_pagination %}
+                        {% if element.ellipsis %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% elif element.active %}
+                            <li class="page-item active" aria-current="page">
+                                <span class="page-link">{{ element.number }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ element.url }}">{{ element.number }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ page_suivante_url }}" aria-label="Page suivante">Suivant</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+                    {% endif %}
+                </ul>
+                <div class="text-center text-muted small mt-2">
+                    Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                </div>
+            </nav>
+        {% endif %}
+    </div>
+
+    <div class="text-muted small text-center mb-3">
+        Rapport généré à partir des données enregistrées dans la plateforme.
+    </div>
+
+</div>
+{% endblock %}

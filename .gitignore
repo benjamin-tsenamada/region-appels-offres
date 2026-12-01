@@ -221,4 +221,62 @@ __marimo__/
 db.sqlite3 
 diagnostic.txt
 etat_actuel.txt
- 
+# Bases de données locales et tests
+*.sqlite3
+*.sqlite3-journal
+*.db
+
+# Sauvegardes
+*.dump
+*.bak
+*.bak-*
+*.backup
+
+# Fichiers temporaires d'analyse
+_temp_*.py
+*_temp.py
+audit_*_temp.py
+diagnostic_*_temp.py
+examiner_*_temp.py
+historique_*_temp.py
+inspection_*_temp.py
+inventaire_fichiers.txt
+
+# Rapports et exports locaux
+rapport_classification_aco*.csv
+sauvegarde_avant_*.json
+exports_armp/
+
+# Environnements et secrets
+.env.*
+!.env.example
+# Configuration locale et fichiers de test
+config/settings_local.py
+db_roles_test.sqlite3
+appels_offres/sauvegarde_tests_avant_roles.py
+
+# Anciennes versions et fichiers corrompus
+*.avant_*
+*.corrompu.*
+*_backup.*
+*_sauvegarde.*
+# Rapports et fichiers temporaires locaux
+audit_*.txt
+q
+changed,\ 9084\ insertions(+),\ 1444\ deletions(-)
+
+# Scripts ponctuels et anciennes sauvegardes
+enregistrer_classifications_aco.py
+initialiser_reference_test.py
+recuperer_aco_pdf.py
+reessayer_aco_reseau.py
+reparer_sync.py
+traiter_aco_postgresql.py
+verifier_avis_aco.py
+verifier_pdf_armp.py
+verifier_types_pdf.py
+views_complet.txt
+appels_offres/templates/appels_offres/base_avant_gestion_utilisateurs.html
+appels_offres/templates/appels_offres/base_menu_seul_avant_restauration.html
+appels_offres/urls_avant_gestion_utilisateurs.py
+appels_offres/views_sauvegarde_avant_roles.py

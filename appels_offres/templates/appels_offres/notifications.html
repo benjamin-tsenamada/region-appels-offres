@@ -1,0 +1,231 @@
+
+{% extends "appels_offres/base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<style>
+    /* En-tête de la page */
+    .notifications-header h2 {
+        color: #f8fafc;
+        font-weight: 750;
+        letter-spacing: -0.4px;
+    }
+
+    .notifications-header p {
+        color: #dbe4f0;
+        font-size: 0.95rem;
+    }
+
+    /* Cartes de notifications : fond blanc */
+    .notification-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.10);
+    }
+
+    .notification-card .card-body {
+        padding: 1.35rem;
+    }
+
+    .notification-card h5 {
+        color: #172033;
+        font-weight: 700;
+    }
+
+    .notification-card .notification-message {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .notification-card .notification-date {
+        color: #94a3b8;
+        font-size: 0.82rem;
+    }
+
+    /* État vide */
+    .empty-notifications {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 3.5rem 1.5rem;
+    }
+
+    .empty-notifications h5 {
+        color: #172033;
+    }
+
+    .empty-notifications p {
+        color: #64748b;
+    }
+
+    /* Adaptation mobile */
+    @media (max-width: 576px) {
+        .notification-card .card-body {
+            padding: 1rem;
+        }
+
+        .notifications-header h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 notifications-header">
+
+        <div>
+            <h2 class="mb-1">Notifications</h2>
+
+            <p class="mb-0">
+                Retrouvez les informations importantes concernant votre plateforme.
+            </p>
+        </div>
+
+        {% if notifications %}
+        <form method="post" action="{% url 'appels_offres:marquer_toutes_notifications_lues' %}">
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-outline-light">
+                <i class="bi bi-check2-all me-1"></i>
+                Tout marquer comme lu
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <!-- Liste des notifications -->
+    {% if notifications %}
+
+    <div class="d-flex flex-column gap-3">
+
+        {% for notification in notifications %}
+
+        <div class="card notification-card shadow-sm">
+
+            <div class="card-body d-flex gap-3 align-items-start">
+
+                <!-- Icône selon le type -->
+                <div class="rounded-circle p-3 flex-shrink-0
+                    {% if notification.type_notification == 'synchronisation' %}
+                        bg-primary-subtle text-primary
+                    {% elif notification.type_notification == 'classification' %}
+                        bg-warning-subtle text-warning
+                    {% else %}
+                        bg-success-subtle text-success
+                    {% endif %}">
+
+                    {% if notification.type_notification == 'synchronisation' %}
+                        <i class="bi bi-arrow-repeat fs-5"></i>
+                    {% elif notification.type_notification == 'classification' %}
+                        <i class="bi bi-robot fs-5"></i>
+                    {% else %}
+                        <i class="bi bi-bell fs-5"></i>
+                    {% endif %}
+
+                </div>
+
+                <!-- Contenu -->
+                <div class="flex-grow-1">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <h5 class="mb-1">
+                            {{ notification.titre }}
+                        </h5>
+
+                        {% if not notification.lue %}
+                            <span class="badge bg-primary align-self-start">
+                                Non lue
+                            </span>
+                        {% else %}
+                            <span class="badge bg-light text-secondary align-self-start">
+                                Lue
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <p class="notification-message mb-2">
+                        {{ notification.message }}
+                    </p>
+
+                    <small class="notification-date">
+                        <i class="bi bi-clock me-1"></i>
+                        {{ notification.date_creation|date:"d/m/Y à H:i" }}
+                    </small>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+
+                        {% if notification.appel_offre %}
+                        <form method="post" action="{% url 'appels_offres:ouvrir_notification' notification.pk %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-eye me-1"></i>
+                                Consulter l'appel d'offres
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        {% if not notification.lue %}
+                        <form method="post" action="{% url 'appels_offres:marquer_notification_lue' notification.pk %}">
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-check2 me-1"></i>
+                                Marquer comme lue
+                            </button>
+                        </form>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Aucune notification -->
+    <div class="card empty-notifications shadow-sm text-center">
+
+        <div class="card-body">
+
+            <i class="bi bi-bell-slash text-secondary" style="font-size: 3rem;"></i>
+
+            <h5 class="fw-bold mt-3">
+                Aucune notification
+            </h5>
+
+            <p class="mb-0">
+                Vous n'avez pas encore reçu de notification.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

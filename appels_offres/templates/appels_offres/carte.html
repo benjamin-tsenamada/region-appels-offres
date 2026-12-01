@@ -1,203 +1,417 @@
+
 {% extends "appels_offres/base.html" %}
 {% load static %}
 
-{% block title %}Carte - Région Atsimo-Andrefana{% endblock %}
-{% block page_title %}Carte interactive{% endblock %}
-{% block page_subtitle %}Visualisation géographique et statistique des appels d'offres par région{% endblock %}
+{% block title %}Carte interactive - Région Atsimo-Andrefana{% endblock %}
+{% block page_title %}Carte géographique{% endblock %}
+{% block page_subtitle %}Visualisation géographique des appels d'offres publics par région de Madagascar{% endblock %}
 
 {% block content %}
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<div class="container-fluid p-0">
-    <!-- Onglets -->
-    <ul class="nav nav-tabs mb-4" id="carteTabs" role="tablist" style="border-bottom: 2px solid #e2e8f0;">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="tab-carte-btn" data-bs-toggle="tab" data-bs-target="#tab-carte" type="button" role="tab" style="color: #0f172a; font-weight: 700; border: none; border-bottom: 3px solid #0f172a; background: transparent; padding: 10px 20px;">
-                <i class="fa-solid fa-map-location-dot me-2"></i> Carte interactive
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="tab-stats-btn" data-bs-toggle="tab" data-bs-target="#tab-stats" type="button" role="tab" style="color: #64748b; font-weight: 600; border: none; background: transparent; padding: 10px 20px;">
-                <i class="fa-solid fa-chart-bar me-2"></i> Statistiques par région
-            </button>
-        </li>
-    </ul>
+<style>
+    .carte-page {
+        font-family: 'Inter', sans-serif;
+        color: #172033;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
 
-    <div class="tab-content" id="carteTabsContent">
+    .map-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid #dce5ee;
+        background: #eaf0f5;
+        box-shadow: 0 5px 20px rgba(15, 23, 42, .055);
+        width: 100%;
+    }
 
-        <!-- ONGLET CARTE -->
-        <div class="tab-pane fade show active" id="tab-carte" role="tabpanel">
-            <div class="panel mb-3" style="overflow: hidden; padding: 0;">
-                <div id="map" style="height: 65vh; width: 100%; z-index: 1;"></div>
+    #map {
+        height: clamp(430px, 70vh, 760px);
+        min-height: 430px;
+        width: 100%;
+        z-index: 1;
+    }
+
+    .carte-panel {
+        background: #fff;
+        border: 1px solid #e3eaf1;
+        border-radius: 15px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, .035);
+        min-width: 0;
+    }
+
+    .map-info {
+        padding: 22px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-top: 17px;
+    }
+
+    .map-info-title {
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: #243b53;
+        margin-bottom: 7px;
+    }
+
+    .map-info-subtitle {
+        font-size: .85rem;
+        color: #829ab1;
+    }
+
+    .refresh-time {
+        color: #16877d;
+        font-weight: 800;
+    }
+
+    .map-legend {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 13px 17px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #526579;
+        font-size: .82rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .legend-circle {
+        display: inline-block;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.9);
+        box-shadow: 0 1px 4px rgba(15,23,42,.15);
+        flex-shrink: 0;
+    }
+
+    .refresh-button {
+        background: #243b53;
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 10px 17px;
+        font-size: .85rem;
+        font-weight: 700;
+        transition: background .2s ease, transform .2s ease;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .refresh-button:hover {
+        background: #486581;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .refresh-button:disabled {
+        opacity: .6;
+        cursor: wait;
+        transform: none;
+    }
+
+    .map-description {
+        margin-top: 17px;
+        padding: 18px 22px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .map-description-icon {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 11px;
+        background: #edf3f8;
+        color: #486581;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+    }
+
+    .map-description h5 {
+        margin: 0 0 6px;
+        font-size: .91rem;
+        font-weight: 800;
+        color: #243b53;
+    }
+
+    .map-description p {
+        margin: 0;
+        font-size: .83rem;
+        line-height: 1.65;
+        color: #64788d;
+    }
+
+    .map-error {
+        display: none;
+        margin-top: 12px;
+        padding: 12px 16px;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: .84rem;
+    }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+    }
+
+    .leaflet-popup-content {
+        margin: 13px 15px;
+    }
+
+    .leaflet-container {
+        font-family: 'Inter', sans-serif;
+    }
+
+    @media (min-width: 1400px) {
+        #map {
+            height: 74vh;
+            max-height: 820px;
+        }
+
+        .map-info {
+            padding: 24px 28px;
+        }
+    }
+
+    @media (max-width: 1100px) {
+        #map {
+            height: 65vh;
+            min-height: 400px;
+        }
+
+        .map-info {
+            align-items: flex-start;
+        }
+
+        .map-legend {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 768px) {
+        #map {
+            height: 58vh;
+            min-height: 360px;
+        }
+
+        .map-wrapper {
+            border-radius: 13px;
+        }
+
+        .map-info {
+            padding: 17px;
+            gap: 15px;
+        }
+
+        .map-legend {
+            justify-content: flex-start;
+            gap: 11px 14px;
+        }
+
+        .legend-item {
+            font-size: .77rem;
+        }
+
+        .refresh-button {
+            padding: 9px 13px;
+            font-size: .8rem;
+        }
+
+        .map-description {
+            padding: 16px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        #map {
+            height: 55vh;
+            min-height: 320px;
+        }
+
+        .map-info-title {
+            font-size: .92rem;
+        }
+
+        .map-info-subtitle {
+            font-size: .77rem;
+        }
+
+        .map-legend {
+            width: 100%;
+            gap: 10px 12px;
+        }
+
+        .map-description {
+            gap: 11px;
+        }
+
+        .map-description-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+        }
+
+        .map-description p {
+            font-size: .79rem;
+        }
+    }
+
+    @media (max-height: 650px) and (min-width: 769px) {
+        #map {
+            height: 68vh;
+            min-height: 360px;
+        }
+    }
+</style>
+
+<div class="container-fluid px-0 carte-page">
+
+    <!-- CARTE INTERACTIVE -->
+    <div class="map-wrapper">
+        <div id="map"></div>
+    </div>
+
+    <!-- INFORMATIONS ET LEGENDE -->
+    <div class="carte-panel map-info">
+
+        <div>
+            <div class="map-info-title">
+                <i class="fa-solid fa-location-dot text-danger me-2"></i>
+                Nombre d'appels d'offres par région
             </div>
 
-            <div class="panel p-3 mb-4">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-                    <div>
-                        <strong style="font-size: 0.95rem; color: #0f172a;"><i class="fa-solid fa-location-dot text-danger me-1"></i> Nombre d'appels d'offres par région</strong>
-                        <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">
-                            Dernière actualisation : <span id="lastRefresh" style="color: #16a34a; font-weight: 700;">il y a 0 s</span>
-                        </div>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 16px; font-size: 0.8rem; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="width: 12px; height: 12px; background: #93c5fd; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span> 1-20 AO
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="width: 14px; height: 14px; background: #3b82f6; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span> 21-50 AO
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="width: 16px; height: 16px; background: #f59e0b; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span> 51-100 AO
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="width: 18px; height: 18px; background: #dc2626; border-radius: 50%; border: 1px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,0.2);"></span> 100+ AO
-                        </div>
-                        <button onclick="refreshCarte()" class="btn btn-sm" style="background: #0f172a; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-weight: 600; transition: all 0.2s;">
-                            <i class="fa-solid fa-rotate me-1"></i> Actualiser
-                        </button>
-                    </div>
-                </div>
+            <div class="map-info-subtitle">
+                Dernière actualisation :
+                <span id="lastRefresh" class="refresh-time">Initialisation...</span>
             </div>
         </div>
 
-        <!-- ONGLET STATISTIQUES -->
-        <div class="tab-pane fade" id="tab-stats" role="tabpanel">
-            
-            <!-- 4 CARTES KPI (Harmonisées) -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <div class="kpi-card">
-                        <div class="icon-box bg-blue-soft"><i class="fa-solid fa-location-dot"></i></div>
-                        <div class="kpi-title">Régions couvertes</div>
-                        <p class="kpi-value">{{ nb_regions }}</p>
-                        <div class="kpi-trend" style="color: #94a3b8;">sur 23 au total</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="kpi-card">
-                        <div class="icon-box bg-orange-soft"><i class="fa-solid fa-trophy"></i></div>
-                        <div class="kpi-title">Région la plus active</div>
-                        <p class="kpi-value" style="font-size: 1.2rem; margin-top: 5px;">{{ max_region }}</p>
-                        <div class="kpi-trend" style="color: #94a3b8;">{{ max_nb }} AO</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="kpi-card">
-                        <div class="icon-box bg-green-soft"><i class="fa-solid fa-chart-simple"></i></div>
-                        <div class="kpi-title">Moyenne par région</div>
-                        <p class="kpi-value">{{ moyenne_par_region }}</p>
-                        <div class="kpi-trend" style="color: #94a3b8;">AO / région</div>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="kpi-card">
-                        <div class="icon-box bg-purple-soft"><i class="fa-solid fa-file-invoice"></i></div>
-                        <div class="kpi-title">Total AO localisés</div>
-                        <p class="kpi-value">{{ total_avec_region }}</p>
-                        <div class="kpi-trend" style="color: #94a3b8;">avec région renseignée</div>
-                    </div>
-                </div>
+        <div class="map-legend">
+
+            <div class="legend-item">
+                <span class="legend-circle"
+                      style="width:12px;height:12px;background:#93c5fd;"></span>
+                1-20 AO
             </div>
 
-            <!-- TABLEAU ET TOP 5 -->
-            <div class="row g-3">
-                <div class="col-lg-8">
-                    <div class="panel">
-                        <div class="panel-header">
-                            <h5><i class="fa-solid fa-table-list me-2"></i> Répartition détaillée par région</h5>
-                        </div>
-                        <div style="padding: 0;">
-                            <div class="table-responsive">
-                                <table class="table align-middle mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th style="padding-left: 20px; width: 40px;">#</th>
-                                            <th>Région</th>
-                                            <th style="width: 80px;" class="text-end">AO</th>
-                                            <th style="width: 80px;" class="text-end">%</th>
-                                            <th style="padding-right: 20px;">Répartition</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for r in repartition_regions %}
-                                        <tr>
-                                            <td style="padding-left: 20px; color: #94a3b8; font-weight: 600;">{{ forloop.counter }}</td>
-                                            <td>
-                                                <a href="{% url 'appels_offres:liste_appels' %}?region={{ r.nom|urlencode }}"
-                                                   style="color: #0f172a; text-decoration: none; font-weight: 600;">
-                                                    {{ r.nom }}
-                                                </a>
-                                            </td>
-                                            <td class="text-end"><strong>{{ r.nb }}</strong></td>
-                                            <td class="text-end"><span style="color: #64748b; font-size: 0.85rem;">{{ r.pourcentage }}%</span></td>
-                                            <td style="padding-right: 20px;">
-                                                <div style="background: #e2e8f0; border-radius: 6px; height: 8px; overflow: hidden;">
-                                                    <div style="
-                                                        background: {% if forloop.counter == 1 %}#dc2626{% elif forloop.counter <= 3 %}#f59e0b{% elif forloop.counter <= 10 %}#60a5fa{% else %}#94a3b8{% endif %};
-                                                        height: 100%; width: {{ r.pourcentage }}%; border-radius: 6px;
-                                                    "></div>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4">
-                    <div class="panel">
-                        <div class="panel-header">
-                            <h5><i class="fa-solid fa-ranking-star me-2"></i> Top 5 régions</h5>
-                        </div>
-                        <div class="panel-body">
-                            {% for r in top_5 %}
-                            <div style="padding: 12px 0; border-bottom: 1px solid #f1f5f9; {% if forloop.last %}border-bottom: none;{% endif %}">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <div style="display: flex; align-items: center; gap: 8px;">
-                                        <span style="
-                                            width: 26px; height: 26px;
-                                            background: {% if forloop.counter == 1 %}#fef3c7{% elif forloop.counter == 2 %}#e0e7ff{% elif forloop.counter == 3 %}#fed7aa{% else %}#f1f5f9{% endif %};
-                                            color: {% if forloop.counter == 1 %}#92400e{% elif forloop.counter == 2 %}#3730a3{% elif forloop.counter == 3 %}#9a3412{% else %}#475569{% endif %};
-                                            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-                                            font-weight: 700; font-size: 0.75rem;
-                                        ">{{ forloop.counter }}</span>
-                                        <strong style="font-size: 0.9rem;">{{ r.nom }}</strong>
-                                    </div>
-                                    <span style="font-weight: 700; color: #0f172a;">{{ r.nb }}</span>
-                                </div>
-                                <div style="background: #e2e8f0; border-radius: 6px; height: 6px; overflow: hidden; margin-left: 34px;">
-                                    <div style="
-                                        background: {% if forloop.counter == 1 %}#dc2626{% elif forloop.counter == 2 %}#f59e0b{% else %}#60a5fa{% endif %};
-                                        height: 100%; width: {{ r.pourcentage }}%; border-radius: 6px;
-                                    "></div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
+            <div class="legend-item">
+                <span class="legend-circle"
+                      style="width:14px;height:14px;background:#3b82f6;"></span>
+                21-50 AO
             </div>
+
+            <div class="legend-item">
+                <span class="legend-circle"
+                      style="width:16px;height:16px;background:#f59e0b;"></span>
+                51-100 AO
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-circle"
+                      style="width:18px;height:18px;background:#dc2626;"></span>
+                100+ AO
+            </div>
+
+            <button id="refreshButton"
+                    type="button"
+                    class="refresh-button">
+                <i class="fa-solid fa-rotate me-1"></i>
+                Actualiser
+            </button>
+
         </div>
     </div>
+
+    <div id="mapError" class="map-error" role="alert">
+        Impossible d'actualiser les données de la carte.
+        Vérifie ta connexion et réessaie.
+    </div>
+
+    <!-- EXPLICATION DE LA CARTE -->
+    <div class="carte-panel map-description">
+
+        <div class="map-description-icon">
+            <i class="fa-solid fa-circle-info"></i>
+        </div>
+
+        <div>
+            <h5>Comment utiliser la carte ?</h5>
+            <p>
+                Chaque cercle représente une région de Madagascar.
+                Sa taille et sa couleur varient selon le nombre d'appels
+                d'offres enregistrés dans cette région.
+                Clique sur un cercle pour consulter le nombre d'appels
+                d'offres et accéder directement à leur liste.
+                Tu peux également zoomer et déplacer la carte.
+            </p>
+        </div>
+
+    </div>
+
 </div>
 
+<!-- LEAFLET -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-    // ... (Le script JavaScript reste EXACTEMENT le même que celui que tu m'as fourni) ...
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // 1. URLS DJANGO
+    // ==========================================
+
+    const REGIONS_DATA_URL = "{% url 'appels_offres:regions_data' %}";
+    const LISTE_APPELS_URL = "{% url 'appels_offres:liste_appels' %}";
+
+
+    // ==========================================
+    // 2. INITIALISATION DE LA CARTE
+    // ==========================================
+
+    const mapElement = document.getElementById('map');
+
+    if (!mapElement || typeof L === 'undefined') {
+        console.error("Leaflet ou le conteneur de carte est indisponible.");
+        return;
+    }
+
     const map = L.map('map', {
         maxBounds: [[-28, 40], [-10, 52]],
         maxBoundsViscosity: 1.0
     }).setView([-19.0, 46.5], 6);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap France',
-        maxZoom: 19,
-        subdomains: 'abc',
-    }).addTo(map);
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap France',
+            maxZoom: 19,
+            subdomains: 'abc'
+        }
+    ).addTo(map);
+
+
+    // ==========================================
+    // 3. COORDONNEES DES 23 REGIONS
+    // ==========================================
 
     const COORDS_REGIONS = {
         "Analamanga": [-18.91, 47.525],
@@ -222,8 +436,13 @@
         "Melaky": [-18.0667, 44.0333],
         "Alaotra-Mangoro": [-17.8333, 48.4167],
         "Atsinanana": [-18.15, 49.4167],
-        "Analanjirofo": [-17.3833, 49.4],
+        "Analanjirofo": [-17.3833, 49.4]
     };
+
+
+    // ==========================================
+    // 4. COULEURS ET TAILLES DES MARQUEURS
+    // ==========================================
 
     function getColor(nb) {
         if (nb <= 20) return '#93c5fd';
@@ -233,50 +452,127 @@
     }
 
     function getRadius(nb) {
-        const min = 2;
-        const max = 8;
+        const min = 3;
+        const max = 9;
         const logMax = Math.log(600);
         const logNb = Math.log(Math.max(nb, 1));
-        return Math.min(min + (max - min) * (logNb / logMax), max);
+
+        return Math.min(
+            min + (max - min) * (logNb / logMax),
+            max
+        );
     }
 
-    let circleLayer = L.layerGroup().addTo(map);
+
+    // ==========================================
+    // 5. SECURISATION DU TEXTE DES POPUPS
+    // ==========================================
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            const entities = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+
+            return entities[character];
+        });
+    }
+
+
+    // ==========================================
+    // 6. DESSIN DES MARQUEURS
+    // ==========================================
+
+    const circleLayer = L.layerGroup().addTo(map);
+
     let lastRefreshTime = Date.now();
 
     function dessinerCercles(dataRegions) {
+
         circleLayer.clearLayers();
 
-        dataRegions.forEach(r => {
-            const coords = COORDS_REGIONS[r.nom];
-            if (!coords || r.nb === 0) return;
+        dataRegions.forEach(function (region) {
 
-            const color = getColor(r.nb);
-            const radius = getRadius(r.nb);
+            const coords = COORDS_REGIONS[region.nom];
+
+            if (!coords || Number(region.nb) <= 0) {
+                return;
+            }
+
+            const nb = Number(region.nb) || 0;
+            const color = getColor(nb);
+            const radius = getRadius(nb);
+            const nomSecurise = escapeHtml(region.nom);
 
             const circle = L.circleMarker(coords, {
                 radius: radius,
                 fillColor: color,
                 color: '#ffffff',
-                weight: 1.5,
+                weight: 1.7,
                 opacity: 1,
-                fillOpacity: 0.85,
+                fillOpacity: 0.88
             });
 
-            let popup = `<div style="font-family: system-ui; min-width: 200px;">
-                <strong style="font-size: 1.05rem; color: #0f172a;">${r.nom}</strong><br>
-                <span style="display:inline-block; margin-top:8px; padding: 4px 10px; background: ${color}; color: #fff; border-radius: 6px; font-size: 0.85rem; font-weight: 600;">
-                    ${r.nb} appel(s) d'offres
-                </span><br>
-                <a href="/appels/?region=${encodeURIComponent(r.nom)}"
-                   style="display:inline-block; margin-top:10px; color: #1e3a5f; font-size: 0.8rem; text-decoration: underline;">
-                    Voir les AO →
-                </a>
-            </div>`;
-            circle.bindPopup(popup, { maxWidth: 300 });
+            const popup = `
+                <div style="font-family:Inter,system-ui;min-width:190px;">
+
+                    <strong style="font-size:1rem;color:#172033;">
+                        ${nomSecurise}
+                    </strong>
+
+                    <div style="
+                        margin-top:10px;
+                        padding:8px 10px;
+                        background:${color};
+                        color:#fff;
+                        border-radius:8px;
+                        font-size:.83rem;
+                        font-weight:700;
+                    ">
+                        ${nb} appel(s) d'offres
+                    </div>
+
+                    <a href="${LISTE_APPELS_URL}?region=${encodeURIComponent(region.nom)}"
+                       style="
+                            display:inline-block;
+                            margin-top:12px;
+                            color:#2563eb;
+                            font-size:.8rem;
+                            font-weight:700;
+                            text-decoration:none;
+                       ">
+                        Voir les appels d'offres →
+                    </a>
+
+                </div>
+            `;
+
+            circle.bindPopup(popup, {
+                maxWidth: 300
+            });
 
             circle.on({
-                mouseover: e => { e.target.setStyle({ weight: 3, color: '#0f172a' }); e.target.bringToFront(); },
-                mouseout: e => { e.target.setStyle({ weight: 1.5, color: '#ffffff' }); }
+                mouseover: function (event) {
+                    event.target.setStyle({
+                        weight: 3,
+                        color: '#172033',
+                        fillOpacity: 1
+                    });
+
+                    event.target.bringToFront();
+                },
+
+                mouseout: function (event) {
+                    event.target.setStyle({
+                        weight: 1.7,
+                        color: '#ffffff',
+                        fillOpacity: 0.88
+                    });
+                }
             });
 
             circleLayer.addLayer(circle);
@@ -284,48 +580,167 @@
 
         lastRefreshTime = Date.now();
         updateRefreshLabel();
+
     }
 
-    function refreshCarte() {
-        fetch("/api/regions-data/")
-            .then(r => r.json())
-            .then(data => {
-                dessinerCercles(data);
-                console.log(`[Carte] ${data.length} régions actualisées à ${new Date().toLocaleTimeString()}`);
-            })
-            .catch(err => console.error("Erreur refresh:", err));
-    }
+
+    // ==========================================
+    // 7. COMPTEUR DE DERNIERE ACTUALISATION
+    // ==========================================
 
     function updateRefreshLabel() {
-        const sec = Math.floor((Date.now() - lastRefreshTime) / 1000);
-        const el = document.getElementById('lastRefresh');
-        if (!el) return;
-        if (sec < 60) {
-            el.textContent = `il y a ${sec} s`;
+
+        const element = document.getElementById('lastRefresh');
+
+        if (!element) return;
+
+        const seconds = Math.floor(
+            (Date.now() - lastRefreshTime) / 1000
+        );
+
+        if (seconds < 60) {
+            element.textContent = `il y a ${seconds} s`;
         } else {
-            el.textContent = `il y a ${Math.floor(sec / 60)} min`;
+            element.textContent =
+                `il y a ${Math.floor(seconds / 60)} min`;
         }
+
     }
 
-    // Chargement initial
+
+    // ==========================================
+    // 8. ACTUALISATION DES DONNEES
+    // ==========================================
+
+    let actualisationEnCours = false;
+
+    function refreshCarte() {
+
+        if (actualisationEnCours) return;
+
+        actualisationEnCours = true;
+
+        const button = document.getElementById('refreshButton');
+        const errorElement = document.getElementById('mapError');
+
+        if (button) {
+            button.disabled = true;
+            button.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin me-1"></i> Actualisation...';
+        }
+
+        if (errorElement) {
+            errorElement.style.display = 'none';
+        }
+
+        fetch(REGIONS_DATA_URL, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            cache: 'no-store'
+        })
+        .then(function (response) {
+
+            if (!response.ok) {
+                throw new Error('Erreur HTTP ' + response.status);
+            }
+
+            return response.json();
+
+        })
+        .then(function (data) {
+
+            if (!Array.isArray(data)) {
+                throw new Error('Format de données invalide.');
+            }
+
+            dessinerCercles(data);
+
+            console.log(
+                `[Carte] ${data.length} régions actualisées à ${new Date().toLocaleTimeString()}`
+            );
+
+        })
+        .catch(function (error) {
+
+            console.error("Erreur actualisation carte :", error);
+
+            if (errorElement) {
+                errorElement.style.display = 'block';
+            }
+
+        })
+        .finally(function () {
+
+            actualisationEnCours = false;
+
+            if (button) {
+                button.disabled = false;
+                button.innerHTML =
+                    '<i class="fa-solid fa-rotate me-1"></i> Actualiser';
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // 9. BOUTON ACTUALISER
+    // ==========================================
+
+    const refreshButton = document.getElementById('refreshButton');
+
+    if (refreshButton) {
+        refreshButton.addEventListener('click', refreshCarte);
+    }
+
+
+    // ==========================================
+    // 10. DONNEES INITIALES DJANGO
+    // ==========================================
+
     const dataRegionsInitial = [
         {% for r in repartition_regions %}
-        {nom: "{{ r.nom|escapejs }}", nb: {{ r.nb }}},
+        {
+            nom: "{{ r.nom|escapejs }}",
+            nb: {{ r.nb|default:0 }}
+        }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ];
+
     dessinerCercles(dataRegionsInitial);
 
-    // Auto-refresh toutes les 30 secondes
-    setInterval(() => {
+
+    // ==========================================
+    // 11. ACTUALISATION AUTOMATIQUE
+    // ==========================================
+
+    setInterval(function () {
         refreshCarte();
     }, 30000);
 
-    // Mise à jour du compteur "il y a X secondes"
-    setInterval(updateRefreshLabel, 5000);
+    setInterval(function () {
+        updateRefreshLabel();
+    }, 5000);
 
-    document.getElementById('tab-carte-btn').addEventListener('shown.bs.tab', function() {
+
+    // ==========================================
+    // 12. AJUSTEMENT DE LA CARTE
+    // ==========================================
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 200);
+
+    window.addEventListener('resize', function () {
         map.invalidateSize();
     });
+
+    window.refreshCarte = refreshCarte;
+
+});
 </script>
 
 {% endblock %}

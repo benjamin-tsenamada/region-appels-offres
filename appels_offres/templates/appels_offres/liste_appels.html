@@ -1,159 +1,915 @@
+```html
 {% extends "appels_offres/base.html" %}
+
 {% block title %}Appels d'offres - Région Atsimo-Andrefana{% endblock %}
+{% block page_title %}Appels d'offres{% endblock %}
 
 {% block content %}
 
-    <!-- EN-TÊTE DE LA PAGE (Titre bien visible sur le fond) -->
-    <div class="container text-center mt-4 mb-3">
-        <h1 class="text-white fw-bold" style="text-shadow: 0 2px 10px rgba(0,0,0,0.8); font-size: 2.2rem;">Appels d'offres publics</h1>
-        <p class="text-white fs-5" style="text-shadow: 0 2px 10px rgba(0,0,0,0.8);">Recherche, filtres et consultation — <strong>{{ total_resultats }}</strong> résultat(s)</p>
-    </div>
+<style>
+    /* =========================================================
+       APPELS D'OFFRES — VERSION HARMONISÉE ET RESPONSIVE
+       Optimisation : écran 12,7 pouces, tablettes et mobiles
+       Palette : bleu ardoise, bleu acier et bleu gris
+    ========================================================= */
 
-<div class="container">
+    .ao-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0 0 6px;
+        box-sizing: border-box;
+    }
 
-    <!-- FILTRES -->
-    <div class="panel mb-3">
-        <div class="panel-body">
+    .ao-page *,
+    .ao-page *::before,
+    .ao-page *::after {
+        box-sizing: border-box;
+    }
+
+    /* CARTES */
+    .ao-card {
+        width: 100%;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #dfe6ee;
+        border-radius: 8px;
+        box-shadow: 0 2px 7px rgba(30, 55, 80, .035);
+        margin-bottom: 8px;
+        overflow: hidden;
+    }
+
+    /* FILTRES */
+    .ao-filter-heading {
+        padding: 7px 11px;
+        border-bottom: 1px solid #e8edf3;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #294b69;
+        font-size: .79rem;
+        font-weight: 750;
+        line-height: 1.3;
+    }
+
+    .ao-filter-heading i {
+        color: #557b9d;
+    }
+
+    .ao-filter-body {
+        padding: 8px 11px 9px;
+    }
+
+    .ao-filter-body label {
+        display: block;
+        color: #526477;
+        font-size: .68rem;
+        font-weight: 700;
+        margin-bottom: 3px;
+        line-height: 1.25;
+    }
+
+    .ao-filter-body .form-control,
+    .ao-filter-body .form-select {
+        width: 100%;
+        min-width: 0;
+        min-height: 31px;
+        height: 31px;
+        border: 1px solid #d7e0e9;
+        color: #34495e;
+        background-color: #fff;
+        font-size: .71rem;
+        border-radius: 5px;
+        padding: 4px 8px;
+    }
+
+    .ao-filter-body .form-control:focus,
+    .ao-filter-body .form-select:focus {
+        border-color: #6c91b2;
+        box-shadow: 0 0 0 2px rgba(77, 119, 157, .11);
+    }
+
+    .ao-btn-filter {
+        min-height: 31px;
+        background: #355d7d;
+        color: #fff;
+        border: 1px solid #355d7d;
+        border-radius: 5px;
+        font-weight: 650;
+        font-size: .70rem;
+        padding: 4px 9px;
+        white-space: nowrap;
+        transition: background .2s ease, border-color .2s ease;
+    }
+
+    .ao-btn-filter:hover {
+        background: #294a66;
+        border-color: #294a66;
+        color: #fff;
+    }
+
+    .ao-btn-reset {
+        min-height: 31px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #d7e0e9;
+        color: #526477;
+        background: #fff;
+        border-radius: 5px;
+        padding: 4px 8px;
+        text-decoration: none;
+        font-size: .70rem;
+        white-space: nowrap;
+        transition: background .2s ease;
+    }
+
+    .ao-btn-reset:hover {
+        background: #edf2f7;
+        color: #294b69;
+    }
+
+    /* TITRE DU TABLEAU */
+    .ao-table-title {
+        padding: 8px 11px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid #e5ebf1;
+        flex-wrap: wrap;
+    }
+
+    .ao-table-title h3 {
+        color: #294b69;
+        font-size: .81rem;
+        font-weight: 750;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .ao-table-title h3 i {
+        color: #6988a5;
+    }
+
+    .ao-table-title small {
+        color: #718196;
+        font-size: .67rem;
+        line-height: 1.3;
+    }
+
+    /* TABLEAU */
+    .ao-table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: #9aafc4 #edf2f7;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    .ao-table-wrapper::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .ao-table-wrapper::-webkit-scrollbar-track {
+        background: #edf2f7;
+        border-radius: 10px;
+    }
+
+    .ao-table-wrapper::-webkit-scrollbar-thumb {
+        background: #9aafc4;
+        border-radius: 10px;
+    }
+
+    .ao-table {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        font-size: .68rem;
+        table-layout: fixed;
+    }
+
+    .ao-table thead th:nth-child(1) { width: 19%; }
+    .ao-table thead th:nth-child(2) { width: 12%; }
+    .ao-table thead th:nth-child(3) { width: 11%; }
+    .ao-table thead th:nth-child(4) { width: 9%; }
+    .ao-table thead th:nth-child(5) { width: 12%; }
+    .ao-table thead th:nth-child(6) { width: 11%; }
+    .ao-table thead th:nth-child(7) { width: 8%; }
+    .ao-table thead th:nth-child(8) { width: 7%; }
+    .ao-table thead th:nth-child(9) { width: 11%; }
+
+    .ao-table thead th {
+        background: #f1f5f9;
+        color: #53677c;
+        font-size: .60rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .015em;
+        padding: 6px 4px;
+        border-bottom: 1px solid #dce5ed;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        vertical-align: middle;
+        line-height: 1.25;
+    }
+
+    .ao-table tbody td {
+        padding: 6px 4px;
+        border-bottom: 1px solid #edf1f5;
+        vertical-align: middle;
+        color: #3d4e60;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        line-height: 1.3;
+    }
+
+    .ao-table tbody tr:hover:not(.ao-region-row) {
+        background: #f7fafd;
+    }
+
+    .ao-region-row td {
+        background: #eaf0f6;
+        color: #315675;
+        font-size: .65rem;
+        font-weight: 800;
+        letter-spacing: .025em;
+        padding: 5px 8px;
+        border-top: 1px solid #d8e3ed;
+        border-bottom: 1px solid #d8e3ed;
+        line-height: 1.3;
+    }
+
+    .ao-region-row i {
+        color: #6687a5;
+    }
+
+    /* ENTITÉ ET OBJET */
+    .ao-authority {
+        color: #294b69;
+        font-weight: 750;
+        font-size: .67rem;
+        line-height: 1.3;
+        margin-bottom: 3px;
+        overflow-wrap: anywhere;
+    }
+
+    .ao-title {
+        color: #46586a;
+        line-height: 1.3;
+        max-width: 100%;
+        min-width: 0;
+        font-size: .66rem;
+        overflow-wrap: anywhere;
+    }
+
+    /* RÉFÉRENCES */
+    .ao-reference {
+        color: #344c63;
+        font-size: .65rem;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+    }
+
+    .ao-number {
+        color: #718196;
+        font-size: .64rem;
+        margin-top: 3px;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+    }
+
+    .ao-label {
+        display: block;
+        color: #8a9aaa;
+        font-size: .56rem;
+        font-weight: 750;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+        line-height: 1.2;
+    }
+
+    /* BADGES */
+    .ao-badge {
+        display: inline-block;
+        max-width: 100%;
+        padding: 3px 5px;
+        border-radius: 4px;
+        font-size: .61rem;
+        font-weight: 700;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+    }
+
+    .ao-badge-mode {
+        background: #edf2f7;
+        color: #49637d;
+    }
+
+    .ao-badge-procedure {
+        background: #f0edfa;
+        color: #68548e;
+    }
+
+    .ao-badge-sector {
+        background: #e9f3f1;
+        color: #36776e;
+    }
+
+    .ao-badge-source {
+        background: #eaf0f7;
+        color: #3b6387;
+    }
+
+    /* LOCALISATION ET DATES */
+    .ao-date {
+        font-size: .64rem;
+        line-height: 1.3;
+        margin-bottom: 4px;
+    }
+
+    .ao-date strong {
+        color: #68798a;
+        font-weight: 650;
+    }
+
+    .ao-deadline {
+        color: #916b37;
+        background: #f8f2e8;
+        display: inline-block;
+        border-radius: 4px;
+        padding: 3px 4px;
+        font-size: .62rem;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    .ao-amount {
+        color: #3d7566;
+        font-weight: 750;
+        font-size: .65rem;
+        overflow-wrap: anywhere;
+    }
+
+    .ao-location {
+        color: #536477;
+        font-size: .64rem;
+        line-height: 1.35;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ao-location strong {
+        color: #43586d;
+        font-weight: 700;
+    }
+
+    /* ACTIONS */
+    .ao-actions {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .ao-action-detail {
+        background: #eaf0f7;
+        color: #315b7c;
+        border: 1px solid #d7e3ee;
+        font-size: .62rem;
+        padding: 3px 5px;
+        white-space: nowrap;
+    }
+
+    .ao-action-detail:hover {
+        background: #dce8f3;
+        color: #294b69;
+        border-color: #c7d8e8;
+    }
+
+    .ao-action-source {
+        background: #fff;
+        color: #586b7d;
+        border: 1px solid #dbe3eb;
+        font-size: .62rem;
+        padding: 3px 5px;
+        white-space: nowrap;
+    }
+
+    .ao-action-source:hover {
+        background: #f0f4f8;
+        color: #294b69;
+    }
+
+    /* AUCUN RÉSULTAT */
+    .ao-empty {
+        text-align: center;
+        padding: 20px 10px;
+        color: #718196;
+    }
+
+    .ao-empty i {
+        display: block;
+        font-size: 1.4rem;
+        color: #91a2b3;
+        margin-bottom: 6px;
+    }
+
+    .ao-empty strong {
+        color: #52677b;
+    }
+
+    .ao-empty p {
+        font-size: .73rem;
+    }
+
+    /* PAGINATION */
+    .ao-pagination {
+        padding: 7px 10px;
+        background: #f7f9fb;
+        border-top: 1px solid #e5ebf1;
+    }
+
+    .ao-pagination .page-link {
+        color: #365c7b;
+        border-color: #dbe3eb;
+        font-size: .70rem;
+        padding: 4px 8px;
+    }
+
+    .ao-pagination .page-item.active .page-link {
+        background: #355d7d;
+        border-color: #355d7d;
+        color: #fff;
+    }
+
+    /* INDICATION DE DÉFILEMENT */
+    .ao-scroll-hint {
+        display: none;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        padding: 5px 8px;
+        color: #718196;
+        background: #f8fafc;
+        border-bottom: 1px solid #edf1f5;
+        font-size: .65rem;
+    }
+
+    /* ÉCRANS INTERMÉDIAIRES */
+    @media (max-width: 1100px) {
+        .ao-table {
+            min-width: 950px;
+            table-layout: auto;
+        }
+
+        .ao-table thead th {
+            white-space: nowrap;
+        }
+
+        .ao-scroll-hint {
+            display: flex;
+        }
+    }
+
+    /* TABLETTES ET MOBILES */
+    @media (max-width: 768px) {
+        .ao-page {
+            padding: 0 0 6px;
+        }
+
+        .ao-filter-body {
+            padding: 8px;
+        }
+
+        .ao-filter-body .row {
+            row-gap: 7px !important;
+        }
+
+        .ao-table-title {
+            padding: 7px 9px;
+        }
+
+        .ao-scroll-hint {
+            justify-content: center;
+        }
+
+        .ao-table {
+            min-width: 950px;
+        }
+
+        .ao-pagination {
+            padding: 7px 5px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .ao-filter-heading,
+        .ao-table-title h3 {
+            font-size: .76rem;
+        }
+
+        .ao-table-title small {
+            font-size: .63rem;
+            width: 100%;
+        }
+
+        .ao-btn-filter,
+        .ao-btn-reset {
+            font-size: .68rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ao-page *,
+        .ao-page *::before,
+        .ao-page *::after {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
+</style>
+
+<div class="ao-page">
+
+    <!-- RECHERCHE ET FILTRES -->
+    <div class="ao-card">
+        <div class="ao-filter-heading">
+            <i class="fas fa-filter" aria-hidden="true"></i>
+            Recherche et filtres
+        </div>
+
+        <div class="ao-filter-body">
             <form method="get">
-                <div class="row g-2">
-                    <div class="col-md-3">
-                        <input type="text" name="q" class="form-control form-control-sm" placeholder="Rechercher..." value="{{ filtres.q }}">
+                <input type="hidden" name="rubrique" value="{{ rubrique_active }}">
+
+                <div class="row g-1">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label for="ao-search">Recherche générale</label>
+                        <input
+                            id="ao-search"
+                            type="text"
+                            name="q"
+                            class="form-control"
+                            placeholder="Titre, référence, numéro ARMP, autorité..."
+                            value="{{ filtres.q }}"
+                        >
                     </div>
-                    <div class="col-md-2">
-                        <select name="region" class="form-select form-select-sm">
+
+                    <div class="col-lg-2 col-md-6">
+                        <label for="ao-region">Région</label>
+                        <select id="ao-region" name="region" class="form-select">
                             <option value="">Toutes les régions</option>
                             {% for r in regions %}
-                                <option value="{{ r.nom }}" {% if filtres.region == r.nom %}selected{% endif %}>{{ r.nom }}</option>
+                                <option value="{{ r.nom }}" {% if filtres.region == r.nom %}selected{% endif %}>
+                                    {{ r.nom }}
+                                </option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <select name="secteur" class="form-select form-select-sm">
+
+                    <div class="col-lg-2 col-md-6">
+                        <label for="ao-district">District</label>
+                        <select id="ao-district" name="district" class="form-select">
+                            <option value="">Tous les districts</option>
+                            {% for d in districts %}
+                                <option value="{{ d.id }}" {% if filtres.district == d.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ d.nom }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% if rubrique_active != "non_classes" %}
+                    <div class="col-lg-2 col-md-6">
+                        <label for="ao-sector">Secteur IA</label>
+                        <select id="ao-sector" name="secteur" class="form-select">
                             <option value="">Tous les secteurs</option>
                             {% for s in secteurs %}
-                                <option value="{{ s.id }}" {% if filtres.secteur == s.id|stringformat:"s" %}selected{% endif %}>{{ s.nom }}</option>
+                                <option value="{{ s.id }}" {% if filtres.secteur == s.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ s.nom }}
+                                </option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-1">
-                        <select name="mode" class="form-select form-select-sm">
-                            <option value="">Mode</option>
+                    {% endif %}
+
+                    <div class="col-lg-2 col-md-6">
+                        <label for="ao-mode">Mode de passation</label>
+                        <select id="ao-mode" name="mode" class="form-select">
+                            <option value="">Tous les modes</option>
                             {% for m in modes %}
-                                <option value="{{ m }}" {% if filtres.mode == m %}selected{% endif %}>{{ m }}</option>
+                                <option value="{{ m }}" {% if filtres.mode == m %}selected{% endif %}>
+                                    {{ m }}
+                                </option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <select name="statut" class="form-select form-select-sm">
-                            <option value="">Tous statuts</option>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="ao-status">Statut</label>
+                        <select id="ao-status" name="statut" class="form-select">
+                            <option value="">Tous les statuts</option>
                             {% for code, label in statuts %}
-                                <option value="{{ code }}" {% if filtres.statut == code %}selected{% endif %}>{{ label }}</option>
+                                <option value="{{ code }}" {% if filtres.statut == code %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary btn-sm w-100">Filtrer</button>
+
+                    <div class="col-lg-3 col-md-6 d-flex align-items-end gap-1">
+                        <button type="submit" class="btn ao-btn-filter">
+                            <i class="fas fa-search me-1" aria-hidden="true"></i>
+                            Rechercher
+                        </button>
+
+                        <a href="?rubrique={{ rubrique_active }}"
+                           class="ao-btn-reset"
+                           title="Réinitialiser les filtres">
+                            <i class="fas fa-undo me-1" aria-hidden="true"></i>
+                            Effacer
+                        </a>
                     </div>
+
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- TABLEAU GROUPÉ PAR RÉGION (Style ARMP) -->
-    <div class="panel">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+    <!-- TABLEAU DES APPELS -->
+    <div class="ao-card">
+
+        <div class="ao-table-title">
+            <h3>
+                <i class="fas fa-list-ul me-2" aria-hidden="true"></i>
+                {% if rubrique_active == "non_classes" %}
+                    Appels d'offres non classés
+                {% elif rubrique_active == "secteur" %}
+                    Appels d'offres par secteur
+                {% elif rubrique_active == "region" %}
+                    Appels d'offres par région
+                {% elif rubrique_active == "mode" %}
+                    Appels d'offres par mode de passation
+                {% elif rubrique_active == "statut" %}
+                    Appels d'offres par statut
+                {% else %}
+                    Liste des appels d'offres
+                {% endif %}
+            </h3>
+
+            <small>
+                {% if page_obj.paginator.count %}
+                    Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }}
+                    sur {{ page_obj.paginator.count }} résultat(s)
+                {% else %}
+                    Aucun résultat
+                {% endif %}
+            </small>
+        </div>
+
+        <div class="ao-scroll-hint">
+            <i class="fas fa-arrows-left-right" aria-hidden="true"></i>
+            Faites défiler horizontalement pour voir toutes les colonnes
+        </div>
+
+        <div class="ao-table-wrapper">
+            <table class="table ao-table align-middle">
                 <thead>
                     <tr>
-                        <th style="padding-left: 18px; width: 35%;">ENTITÉ / OBJET</th>
-                        <th>RÉFÉRENCE</th>
-                        <th>MODE</th>
-                        <th>SECTEUR (IA)</th>
-                        <th>DATE</th>
+                        <th>ENTITÉ / OBJET DU MARCHÉ</th>
+                        <th>RÉFÉRENCES ARMP</th>
+                        <th>PROCÉDURE / MODE</th>
+                        <th>SECTEUR IA</th>
+                        <th>LOCALISATION</th>
+                        <th>DATES</th>
+                        <th>MONTANT</th>
+                        <th>SOURCE</th>
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
+
                 <tbody>
-                    <!-- On regroupe par région -->
-                    {% regroup page_obj by region|default:"Non classé" as region_list %}
-                    
-                    {% for region_group in region_list %}
-                        <!-- Bandeau de séparation par région -->
-                        <tr>
-                            <td colspan="6" class="region-header-row">
-                                REGION : {{ region_group.grouper|upper }}
+                    {% for groupe in groupes %}
+
+                        <tr class="ao-region-row">
+                            <td colspan="9">
+                                <i class="fas fa-map-marker-alt me-2" aria-hidden="true"></i>
+                                {{ libelle_groupe }} : {{ groupe.nom|upper }}
                             </td>
                         </tr>
-                        
-                        <!-- Les AO de cette région -->
-                        {% for ao in region_group.list %}
-                        <tr>
-                            <td style="padding-left: 18px;">
-                                <div style="font-weight: 700; font-size: 0.8rem; color: #1e3a5f; margin-bottom: 4px;">
-                                    {{ ao.autorite_contractante }}
-                                </div>
-                                <div style="font-size: 0.85rem;">
-                                    {{ ao.titre|truncatechars:120 }}
-                                </div>
-                            </td>
-                            <td>
-                                {% if ao.reference_armp %}
-                                    <span class="ref-text">{{ ao.reference_armp|truncatechars:25 }}</span>
-                                {% else %}<span class="text-muted">—</span>{% endif %}
-                            </td>
-                            <td>
-                                {% if ao.mode_passation %}<span class="badge-mode">{{ ao.mode_passation }}</span>
-                                {% else %}<span class="text-muted">—</span>{% endif %}
-                            </td>
-                            <td>
-                                {% if ao.secteur %}<span class="badge bg-info text-dark badge-secteur">{{ ao.secteur.nom|truncatechars:16 }}</span>
-                                {% else %}<span class="text-muted">—</span>{% endif %}
-                            </td>
-                            <td>
-                                <div style="font-size: 0.75rem; color: #475569; margin-bottom: 4px;">
-                                    <strong>Publié :</strong> {{ ao.date_publication|date:"d/m/Y" }}
-                                </div>
-                                <div class="date-badge">
-                                    <strong>Limite :</strong> {{ ao.date_limite|date:"d/m/Y" }}
-                                </div>
-                            </td>
-                            <td class="text-nowrap">
-                                <a href="{% url 'appels_offres:detail_appel' ao.pk %}" class="btn btn-sm btn-outline-primary" style="font-size:0.7rem; padding:4px 8px;">
-                                    Détail
-                                </a>
-                                {% if ao.url_source %}
-                                    <a href="{{ ao.url_source }}" target="_blank" class="btn btn-sm btn-outline-danger" style="font-size:0.7rem; padding:4px 8px;">
-                                        PDF
-                                    </a>
-                                {% endif %}
-                            </td>
-                        </tr>
+
+                        {% for ao in groupe.appels %}
+                            <tr>
+
+                                <td>
+                                    <div class="ao-authority">
+                                        {{ ao.autorite_contractante|default:"Autorité non renseignée" }}
+                                    </div>
+
+                                    <div class="ao-title">
+                                        {{ ao.titre|default:"Sans intitulé"|truncatechars:160 }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if ao.reference_armp %}
+                                        <span class="ao-label">Référence</span>
+                                        <div class="ao-reference">
+                                            {{ ao.reference_armp }}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if ao.numero_armp %}
+                                        <div class="ao-number">
+                                            <span class="ao-label">Numéro ARMP</span>
+                                            {{ ao.numero_armp }}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if not ao.reference_armp and not ao.numero_armp %}
+                                        <span class="text-muted">Non renseigné</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if ao.type_procedure %}
+                                        <div class="mb-1">
+                                            <span class="ao-label">Type</span>
+                                            <span class="ao-badge ao-badge-procedure">
+                                                {{ ao.type_procedure.code }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if ao.mode_passation %}
+                                        <div>
+                                            <span class="ao-label">Mode</span>
+                                            <span class="ao-badge ao-badge-mode">
+                                                {{ ao.mode_passation }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if not ao.type_procedure and not ao.mode_passation %}
+                                        <span class="text-muted">Non renseigné</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if ao.secteur %}
+                                        <span class="ao-badge ao-badge-sector">
+                                            {{ ao.secteur.nom }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">Non classé</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="ao-location">
+                                        {% if ao.region %}
+                                            <div><strong>Région :</strong> {{ ao.region }}</div>
+                                        {% endif %}
+
+                                        {% if ao.district %}
+                                            <div><strong>District :</strong> {{ ao.district.nom }}</div>
+                                        {% endif %}
+
+                                        {% if not ao.region and not ao.district %}
+                                            <span class="text-muted">Non renseignée</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="ao-date">
+                                        <strong>Publication :</strong><br>
+                                        {{ ao.date_publication|date:"d/m/Y"|default:"—" }}
+                                    </div>
+
+                                    <div class="ao-deadline">
+                                        <strong>Limite :</strong>
+                                        {{ ao.date_limite|date:"d/m/Y"|default:"—" }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if ao.montant %}
+                                        <span class="ao-amount">
+                                            {{ ao.montant|floatformat:2 }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">Non renseigné</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <span class="ao-badge ao-badge-source">
+                                        {{ ao.get_source_display|default:"Non renseignée" }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="ao-actions">
+                                        <a
+                                            href="{% url 'appels_offres:detail_appel' ao.pk %}"
+                                            class="btn btn-sm ao-action-detail"
+                                            title="Consulter la fiche détaillée"
+                                            aria-label="Consulter le détail de cet appel d'offres"
+                                        >
+                                            <i class="fas fa-eye" aria-hidden="true"></i>
+                                            Détail
+                                        </a>
+
+                                        {% if ao.url_source %}
+                                            <a
+                                                href="{{ ao.url_source }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="btn btn-sm ao-action-source"
+                                                title="Consulter l'avis sur le portail source"
+                                                aria-label="Ouvrir la source de cet appel d'offres dans un nouvel onglet"
+                                            >
+                                                <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                                                Source
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                            </tr>
                         {% endfor %}
+
                     {% empty %}
-                        <tr><td colspan="6" class="text-center text-muted py-5">Aucun appel d'offres ne correspond.</td></tr>
+                        <tr>
+                            <td colspan="9">
+                                <div class="ao-empty">
+                                    <i class="fas fa-folder-open" aria-hidden="true"></i>
+                                    <strong>Aucun appel d'offres trouvé</strong>
+                                    <p class="mb-0 mt-2">
+                                        {% if rubrique_active == "non_classes" %}
+                                            Aucun appel d'offres sans secteur attribué dans les données actuelles.
+                                        {% else %}
+                                            Essayez de modifier vos critères de recherche.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
-        <!-- Pagination -->
+        <!-- PAGINATION -->
         {% if page_obj.has_other_pages %}
-        <div style="padding: 16px; border-top: 1px solid #e2e8f0; background: #f8fafc;">
-            <nav>
-                <ul class="pagination pagination-sm justify-content-center mb-0">
-                    {% if page_obj.has_previous %}
-                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for k,v in filtres.items %}{% if v %}&{{ k }}={{ v }}{% endif %}{% endfor %}">Précédent</a></li>
-                    {% endif %}
-                    <li class="page-item active"><span class="page-link" style="background-color:#1e3a5f;border-color:#1e3a5f;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
-                    {% if page_obj.has_next %}
-                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% for k,v in filtres.items %}{% if v %}&{{ k }}={{ v }}{% endif %}{% endfor %}" style="color:#1e3a5f;">Suivant</a></li>
-                    {% endif %}
-                </ul>
-            </nav>
-        </div>
+            <div class="ao-pagination">
+                <nav aria-label="Pagination des appels d'offres">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ page_obj.previous_page_number }}&rubrique={{ rubrique_active }}{% for k,v in filtres.items %}{% if v %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+                                    <i class="fas fa-chevron-left me-1" aria-hidden="true"></i>
+                                    Précédent
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ page_obj.next_page_number }}&rubrique={{ rubrique_active }}{% for k,v in filtres.items %}{% if v %}&{{ k }}={{ v|urlencode }}{% endif %}{% endfor %}">
+                                    Suivant
+                                    <i class="fas fa-chevron-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+            </div>
         {% endif %}
+
     </div>
 
 </div>
 
 {% endblock %}
+```

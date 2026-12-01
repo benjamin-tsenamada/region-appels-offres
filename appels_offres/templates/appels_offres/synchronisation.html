@@ -1,162 +1,595 @@
+
 {% extends "appels_offres/base.html" %}
 {% load static %}
+
 {% block title %}Synchronisation ARMP{% endblock %}
 {% block page_title %}Synchronisation ARMP{% endblock %}
 {% block page_subtitle %}Gestion des imports et mise à jour de la base de données{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
-    .card-custom {
-        background: #ffffff; border-radius: 16px; padding: 25px;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.06); border: 1px solid #f1f5f9;
-        height: 100%; display: flex; flex-direction: column;
+    .sync-page {
+        width: 100%;
+        min-width: 0;
+        color: #243b53;
+        font-family: 'Inter', sans-serif;
     }
-    
-    /* Style des cartes KPI du haut */
-    .kpi-box { display: flex; align-items: center; gap: 15px; }
-    .kpi-icon {
-        width: 55px; height: 55px; border-radius: 14px;
-        display: flex; align-items: center; justify-content: center;
+
+    .sync-card {
+        height: 100%;
+        min-width: 0;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #e3eaf1;
+        border-radius: 15px;
+        box-shadow: 0 4px 17px rgba(15, 23, 42, .035);
+    }
+
+    .sync-kpi {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 112px;
+    }
+
+    .sync-kpi-icon {
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        font-size: 1.25rem;
+    }
+
+    .sync-blue {
+        color: #486581;
+        background: #edf3f8;
+    }
+
+    .sync-green {
+        color: #16877b;
+        background: #eaf6f3;
+    }
+
+    .sync-cyan {
+        color: #557c91;
+        background: #edf5f8;
+    }
+
+    .sync-label {
+        margin-bottom: 7px;
+        color: #829ab1;
+        font-size: .7rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        line-height: 1.5;
+    }
+
+    .sync-value {
+        color: #243b53;
+        font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .sync-action-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 13px;
+    }
+
+    .sync-action-title {
+        color: #62788d;
+        font-size: .73rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .btn-sync {
+        width: 100%;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 11px 15px;
+        border: 0;
+        border-radius: 10px;
+        background: #243b53;
+        color: #fff;
+        font-size: .85rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+        cursor: pointer;
+    }
+
+    .btn-sync:hover {
+        background: #486581;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(36, 59, 83, .17);
+    }
+
+    .btn-sync:focus-visible {
+        outline: 3px solid rgba(192, 154, 91, .45);
+        outline-offset: 3px;
+    }
+
+    .sync-section-title {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0;
+        color: #243b53;
+        font-size: .96rem;
+        font-weight: 800;
+    }
+
+    .sync-section-icon {
+        width: 35px;
+        height: 35px;
+        flex: 0 0 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #edf3f8;
+        color: #486581;
+    }
+
+    .sync-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: #b7c5d2 #f1f5f9;
+    }
+
+    .sync-table {
+        width: 100%;
+        min-width: 620px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: .82rem;
+    }
+
+    .sync-table thead th {
+        padding: 13px 12px;
+        background: #f3f6f9;
+        color: #62788d;
+        border-bottom: 1px solid #e3eaf1;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .4px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .sync-table thead th:first-child {
+        border-radius: 9px 0 0 0;
+    }
+
+    .sync-table thead th:last-child {
+        border-radius: 0 9px 0 0;
+    }
+
+    .sync-table tbody td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #edf1f5;
+        color: #526579;
+        vertical-align: middle;
+    }
+
+    .sync-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .sync-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .sync-table tbody tr.latest-row {
+        background: #f1f7f5;
+    }
+
+    .sync-import-number {
+        color: #243b53;
+        font-weight: 800;
+    }
+
+    .sync-date {
+        display: inline-block;
+        margin-top: 4px;
+        color: #829ab1;
+        font-size: .72rem;
+        white-space: nowrap;
+    }
+
+    .sync-number-positive {
+        color: #16877b;
+        font-weight: 800;
+    }
+
+    .sync-number-negative {
+        color: #c06c65;
+        font-weight: 800;
+    }
+
+    .sync-number-total {
+        color: #243b53;
+        font-weight: 800;
+    }
+
+    .sync-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: .75rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .sync-status-success {
+        color: #16845d;
+    }
+
+    .sync-status-error {
+        color: #bd514b;
+    }
+
+    .sync-status-running {
+        color: #a47728;
+    }
+
+    .sync-status-unknown {
+        color: #829ab1;
+    }
+
+    .sync-log {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 12px;
+        margin-bottom: 10px;
+        border: 1px solid #e8edf2;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    .sync-log:last-child {
+        margin-bottom: 0;
+    }
+
+    .sync-log-title {
+        color: #334e68;
+        font-size: .79rem;
+        font-weight: 750;
+        line-height: 1.5;
+    }
+
+    .sync-log-date {
+        margin-top: 5px;
+        color: #829ab1;
+        font-size: .7rem;
+    }
+
+    .sync-log-count {
+        flex-shrink: 0;
+        padding: 6px 9px;
+        border: 1px solid #d5e9df;
+        border-radius: 20px;
+        background: #eff8f3;
+        color: #16845d;
+        font-size: .72rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .sync-empty {
+        padding: 28px 15px !important;
+        color: #829ab1 !important;
+        text-align: center;
+    }
+
+    .sync-empty i {
+        display: block;
+        margin-bottom: 10px;
         font-size: 1.4rem;
     }
-    .bg-blue-soft { background: #e0f2fe; color: #0284c7; }
-    .bg-green-soft { background: #dcfce7; color: #16a34a; }
-    .bg-cyan-soft { background: #cffafe; color: #0891b2; }
 
-    .kpi-label { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .kpi-value { font-size: 1.8rem; font-weight: 900; color: #0f172a; line-height: 1.1; }
+    @media (min-width: 1400px) {
+        .sync-card {
+            padding: 24px;
+        }
 
-    /* Style du tableau */
-    .table-custom { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    .table-custom th {
-        background: #f8fafc; color: #64748b; font-weight: 700;
-        padding: 12px 15px; text-align: left; border-bottom: 2px solid #e2e8f0;
+        .sync-kpi {
+            min-height: 120px;
+        }
     }
-    .table-custom td { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    .table-custom tr:hover { background: #f8fafc; }
-    .highlight { background: #f0fdf4; } /* Ligne verte clair pour le dernier import */
 
-    /* Style des logs */
-    .log-item {
-        display: flex; justify-content: space-between; align-items: center;
-        padding: 12px 15px; border-radius: 8px; margin-bottom: 10px;
-        background: #f8fafc; border: 1px solid #e2e8f0;
+    @media (max-width: 1100px) {
+        .sync-card {
+            padding: 19px;
+        }
+
+        .sync-kpi {
+            gap: 12px;
+        }
+
+        .sync-kpi-icon {
+            width: 46px;
+            height: 46px;
+            flex-basis: 46px;
+        }
+
+        .sync-label {
+            font-size: .66rem;
+        }
     }
-    .log-badge {
-        background: white; border: 1px solid #cbd5e1;
-        padding: 4px 10px; border-radius: 20px;
-        font-size: 0.8rem; font-weight: 700; color: #0f172a;
+
+    @media (max-width: 767px) {
+        .sync-card {
+            padding: 17px;
+        }
+
+        .sync-kpi {
+            min-height: 96px;
+        }
+
+        .sync-value {
+            font-size: 1.5rem;
+        }
+
+        .sync-table {
+            min-width: 620px;
+        }
+
+        .sync-section-title {
+            font-size: .9rem;
+        }
     }
-    
-    /* Bouton d'action */
-    .btn-sync {
-        background: #0f172a; color: white; border: none;
-        padding: 12px 25px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
-        cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+
+    @media (max-width: 480px) {
+        .sync-card {
+            padding: 15px;
+            border-radius: 13px;
+        }
+
+        .sync-kpi {
+            min-height: 88px;
+        }
+
+        .sync-kpi-icon {
+            width: 43px;
+            height: 43px;
+            flex-basis: 43px;
+            font-size: 1.1rem;
+        }
+
+        .sync-label {
+            font-size: .65rem;
+        }
+
+        .sync-value {
+            font-size: 1.4rem;
+        }
+
+        .sync-log {
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
     }
-    .btn-sync:hover { background: #1e293b; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
 </style>
 
-<div class="container-fluid px-0">
-    <!-- Ligne 1 : Les 3 cartes KPI (Propres) -->
+<div class="container-fluid px-0 sync-page">
+
+    <!-- INDICATEURS ET ACTION PRINCIPALE -->
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card-custom">
-                <div class="kpi-box">
-                    <div class="kpi-icon bg-blue-soft"><i class="fa-solid fa-rotate"></i></div>
-                    <div>
-                        <div class="kpi-label">Total Synchronisations</div>
-                        <div class="kpi-value">{{ historique|length }}</div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="sync-card sync-kpi">
+                <div class="sync-kpi-icon sync-blue">
+                    <i class="fa-solid fa-rotate"></i>
+                </div>
+                <div>
+                    <div class="sync-label">Total synchronisations</div>
+                    <div class="sync-value">{{ historique|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="sync-card sync-kpi">
+                <div class="sync-kpi-icon sync-green">
+                    <i class="fa-solid fa-stopwatch"></i>
+                </div>
+                <div>
+                    <div class="sync-label">Dernière synchronisation réussie</div>
+                    <div class="sync-value">
+                        {{ derniere_sync.duree_secondes|default:"—" }}<small style="font-size:.9rem;font-weight:700;"> s</small>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card-custom">
-                <div class="kpi-box">
-                    <div class="kpi-icon bg-green-soft"><i class="fa-solid fa-check-double"></i></div>
-                    <div>
-                        <div class="kpi-label">Dernière Synchro</div>
-                        <div class="kpi-value">{{ derniere_sync.duree_secondes|default:"—" }}s</div>
-                    </div>
+
+        <div class="col-12 col-xl-4">
+            <div class="sync-card sync-action-card">
+                <div class="sync-action-title">
+                    <i class="fa-solid fa-cloud-arrow-down me-1"></i>
+                    Action de synchronisation
                 </div>
+
+                <form method="POST" action="{% url 'appels_offres:lancer_synchronisation' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-sync">
+                        <i class="fa-solid fa-rotate"></i>
+                        Lancer la synchronisation
+                    </button>
+                </form>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card-custom justify-content-center">
-                <div class="kpi-label text-center mb-2">Action Requise</div>
-                <button onclick="window.location.href='{% url 'appels_offres:lancer_synchronisation' %}'" class="btn-sync">
-                    <i class="fa-solid fa-cloud-arrow-down"></i> Lancer la synchronisation
-                </button>
-            </div>
-        </div>
+
     </div>
 
-    <!-- Ligne 2 : Historique et Logs -->
-    <div class="row g-4">
-        <!-- Tableau Historique -->
-        <div class="col-lg-8">
-            <div class="card-custom">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <i class="fa-solid fa-table-list text-primary"></i>
-                    <h5 style="font-weight: 800; color: #0f172a; margin: 0;">Historique des imports</h5>
+    <!-- HISTORIQUE ET DERNIERS LOGS -->
+    <div class="row g-3">
+
+        <div class="col-12 col-xl-8">
+            <div class="sync-card">
+
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="sync-section-icon">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h5 class="sync-section-title">Historique des imports</h5>
                 </div>
-                <div class="table-responsive">
-                    <table class="table-custom">
+
+                <div class="sync-table-wrapper">
+                    <table class="sync-table">
                         <thead>
                             <tr>
                                 <th>Date de l'import</th>
                                 <th>Nouveaux AO</th>
                                 <th>AO ignorés</th>
                                 <th>Total traité</th>
+                                <th>Statut</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             {% for log in historique|slice:":5" %}
-                            <tr class="{% if forloop.first %}highlight{% endif %}">
+                            <tr class="{% if forloop.first %}latest-row{% endif %}">
                                 <td>
-                                    <strong>Import #{{ forloop.revcounter }}</strong><br>
-                                    <span style="font-size: 0.75rem; color: #64748b;">{{ log.date_sync|date:"d/m/Y à H:i" }}</span>
+                                    <span class="sync-import-number">
+                                        Import #{{ forloop.revcounter }}
+                                    </span>
+                                    <br>
+                                    <span class="sync-date">
+                                        <i class="fa-regular fa-calendar me-1"></i>
+                                        {{ log.date_sync|date:"d/m/Y à H:i" }}
+                                    </span>
                                 </td>
-                                <td><strong style="color: #10b981;">+{{ log.nb_nouveaux }}</strong></td>
-                                <td><strong style="color: #ef4444;">{{ log.nb_ignores }}</strong></td>
-                                <td><strong style="color: #0f172a;">{{ log.nb_total_extraits }}</strong></td>
+
+                                <td>
+                                    <span class="sync-number-positive">
+                                        +{{ log.nb_nouveaux }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="sync-number-negative">
+                                        {{ log.nb_ignores }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="sync-number-total">
+                                        {{ log.nb_total_extraits }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if log.statut == "succes" %}
+                                        <span class="sync-status sync-status-success">
+                                            <i class="fa-solid fa-circle-check"></i> Succès
+                                        </span>
+                                    {% elif log.statut == "echec" %}
+                                        <span class="sync-status sync-status-error">
+                                            <i class="fa-solid fa-circle-xmark"></i> Échec
+                                        </span>
+                                    {% elif log.statut == "en_cours" %}
+                                        <span class="sync-status sync-status-running">
+                                            <i class="fa-solid fa-spinner fa-spin"></i> En cours
+                                        </span>
+                                    {% else %}
+                                        <span class="sync-status sync-status-unknown">
+                                            <i class="fa-solid fa-circle-question"></i> Inconnu
+                                        </span>
+                                    {% endif %}
+                                </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center py-4 text-muted">Aucun historique disponible.</td></tr>
+                            <tr>
+                                <td colspan="5" class="sync-empty">
+                                    <i class="fa-regular fa-folder-open"></i>
+                                    Aucun historique de synchronisation disponible.
+                                </td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
             </div>
         </div>
 
-        <!-- Logs Récents -->
-        <div class="col-lg-4">
-            <div class="card-custom">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <i class="fa-solid fa-list-check text-success"></i>
-                    <h5 style="font-weight: 800; color: #0f172a; margin: 0;">Derniers logs</h5>
-                </div>
-                
-                {% for log in historique|slice:":3" %}
-                <div class="log-item">
-                    <div>
-                        <div style="font-weight: 700; font-size: 0.85rem; color: #0f172a;">
-                            <i class="fa-solid fa-circle-check text-success me-1"></i> Succès — Import #{{ forloop.revcounter }}
-                        </div>
-                        <div style="font-size: 0.7rem; color: #64748b;">{{ log.date_sync|date:"d/m/Y · H:i" }}</div>
+        <div class="col-12 col-xl-4">
+            <div class="sync-card">
+
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="sync-section-icon" style="background:#edf6f2;color:#16877b;">
+                        <i class="fa-solid fa-list-check"></i>
                     </div>
-                    <div class="log-badge">+{{ log.nb_nouveaux }} AO</div>
+                    <h5 class="sync-section-title">Derniers logs</h5>
+                </div>
+
+                {% for log in historique|slice:":3" %}
+                <div class="sync-log">
+                    <div>
+                        <div class="sync-log-title">
+                            {% if log.statut == "succes" %}
+                                <span class="sync-status sync-status-success">
+                                    <i class="fa-solid fa-circle-check"></i> Succès
+                                </span>
+                            {% elif log.statut == "echec" %}
+                                <span class="sync-status sync-status-error">
+                                    <i class="fa-solid fa-circle-xmark"></i> Échec
+                                </span>
+                            {% elif log.statut == "en_cours" %}
+                                <span class="sync-status sync-status-running">
+                                    <i class="fa-solid fa-spinner fa-spin"></i> En cours
+                                </span>
+                            {% else %}
+                                <span class="sync-status sync-status-unknown">
+                                    <i class="fa-solid fa-circle-question"></i> Inconnu
+                                </span>
+                            {% endif %}
+                            — Import #{{ forloop.revcounter }}
+                        </div>
+
+                        <div class="sync-log-date">
+                            <i class="fa-regular fa-clock me-1"></i>
+                            {{ log.date_sync|date:"d/m/Y à H:i" }}
+                        </div>
+                    </div>
+
+                    <div class="sync-log-count">
+                        +{{ log.nb_nouveaux }} AO
+                    </div>
                 </div>
                 {% empty %}
-                <p class="text-muted text-center">Aucun log disponible.</p>
+                <div class="sync-empty">
+                    <i class="fa-regular fa-clipboard"></i>
+                    Aucun log disponible.
+                </div>
                 {% endfor %}
+
             </div>
         </div>
+
     </div>
 </div>
 {% endblock %}

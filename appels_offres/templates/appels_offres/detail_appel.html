@@ -1,190 +1,677 @@
+
 {% extends "appels_offres/base.html" %}
+
 {% block title %}{{ appel.titre|truncatechars:50 }}{% endblock %}
+
+{% block page_title %}Détail de l'appel d'offres{% endblock %}
+{% block page_subtitle %}Consultation des informations et de la classification intelligente{% endblock %}
+
+{% block extra_head %}
+<style>
+    .detail-page {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 2px 2px 25px;
+    }
+
+    .detail-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .detail-toolbar-title {
+        color: #e2e8f0;
+        font-size: 0.84rem;
+        margin: 0;
+    }
+
+    .detail-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 9px;
+        background: white;
+        color: #334155;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .detail-back:hover {
+        color: #2563eb;
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        transform: translateY(-1px);
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        box-shadow: 0 7px 22px rgba(15,23,42,0.06);
+        overflow: hidden;
+        margin-bottom: 18px;
+    }
+
+    .detail-card-header {
+        padding: 16px 19px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .detail-card-header h5 {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .detail-card-header i {
+        color: #64748b;
+        font-size: 1rem;
+    }
+
+    .detail-card-body {
+        padding: 20px;
+    }
+
+    .detail-field {
+        margin-bottom: 20px;
+        min-width: 0;
+    }
+
+    .detail-field:last-child {
+        margin-bottom: 0;
+    }
+
+    .detail-label {
+        display: block;
+        color: #64748b;
+        font-size: 0.69rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.55px;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        color: #1e293b;
+        font-size: 0.89rem;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-title {
+        color: #0f172a;
+        font-size: 1.08rem;
+        font-weight: 750;
+        line-height: 1.5;
+    }
+
+    .detail-description {
+        background: #f8fafc;
+        border: 1px solid #edf1f6;
+        border-radius: 10px;
+        padding: 14px;
+        line-height: 1.75;
+        color: #334155;
+        font-size: 0.88rem;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 11px;
+        border-radius: 7px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.76rem;
+        font-weight: 750;
+    }
+
+    .detail-badge-mode {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .detail-reference {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 0.82rem;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-empty {
+        color: #94a3b8;
+        font-style: italic;
+        font-size: 0.84rem;
+    }
+
+    /* Classification IA */
+
+    .ia-card {
+        background: linear-gradient(145deg, #12345a 0%, #0f172a 100%);
+        border: none;
+        color: white;
+    }
+
+    .ia-card .detail-card-header {
+        border-bottom-color: rgba(255,255,255,0.12);
+    }
+
+    .ia-card .detail-card-header h5,
+    .ia-card .detail-card-header i {
+        color: white;
+    }
+
+    .ia-label {
+        color: #bfdbfe;
+        font-size: 0.69rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .ia-sector {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.4;
+        margin-top: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .ia-score {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 8px;
+        padding: 7px 11px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.12);
+        color: #e0f2fe;
+        font-size: 0.91rem;
+        font-weight: 750;
+    }
+
+    .ia-note {
+        color: #cbd5e1;
+        font-size: 0.73rem;
+        margin-top: 8px;
+        line-height: 1.5;
+    }
+
+    /* Vérification */
+
+    .verification-intro {
+        color: #64748b;
+        font-size: 0.81rem;
+        line-height: 1.65;
+        margin-bottom: 15px;
+    }
+
+    .verification-card .form-label {
+        color: #334155;
+        font-size: 0.77rem;
+        font-weight: 750;
+    }
+
+    .verification-card .form-select {
+        border-color: #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        min-height: 39px;
+    }
+
+    .verification-card .form-select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    .verification-card .btn {
+        border-radius: 8px;
+        font-size: 0.81rem;
+        font-weight: 700;
+        padding: 9px 12px;
+    }
+
+    .verified-info {
+        margin-top: 13px;
+        padding: 10px;
+        border-radius: 8px;
+        background: #f0fdf4;
+        color: #15803d;
+        font-size: 0.78rem;
+    }
+
+    /* Historique */
+
+    .history-item {
+        display: flex;
+        gap: 11px;
+        padding: 12px;
+        margin-bottom: 10px;
+        border: 1px solid #edf1f6;
+        border-radius: 9px;
+        background: #f8fafc;
+    }
+
+    .history-icon {
+        width: 31px;
+        height: 31px;
+        border-radius: 8px;
+        background: #e0e7ff;
+        color: #3730a3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+    }
+
+    .history-sector {
+        color: #1e293b;
+        font-size: 0.83rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .history-meta {
+        color: #64748b;
+        font-size: 0.73rem;
+        line-height: 1.6;
+    }
+
+    .detail-empty-state {
+        padding: 18px 12px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.83rem;
+    }
+
+    .detail-empty-state i {
+        display: block;
+        font-size: 1.5rem;
+        margin-bottom: 9px;
+        color: #cbd5e1;
+    }
+
+    @media (max-width: 767.98px) {
+        .detail-page {
+            padding: 0 0 20px;
+        }
+
+        .detail-card-body {
+            padding: 15px;
+        }
+
+        .detail-card-header {
+            padding: 14px 15px;
+        }
+
+        .detail-toolbar {
+            margin-bottom: 14px;
+        }
+
+        .detail-title {
+            font-size: 0.98rem;
+        }
+
+        .ia-sector {
+            font-size: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
-    <div class="container">
-        <h1>📄 Détail de l'appel d'offres</h1>
-        <p class="sub">{{ appel.titre|truncatechars:100 }}</p>
+<div class="detail-page">
+
+    <!-- Barre d'actions -->
+    <div class="detail-toolbar">
+        <p class="detail-toolbar-title">
+            <i class="fa-solid fa-file-lines me-2"></i>
+            Consultation d'un marché public
+        </p>
+
+        <a href="{% url 'appels_offres:liste_appels' %}" class="detail-back">
+            <i class="fa-solid fa-arrow-left"></i>
+            Retour aux appels d'offres
+        </a>
     </div>
-</div>
 
-<div class="container">
-
+    <!-- Messages Django -->
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-success">{{ message }}</div>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
         {% endfor %}
     {% endif %}
 
     <div class="row g-3">
 
-        <!-- Colonne principale -->
+        <!-- COLONNE PRINCIPALE -->
         <div class="col-lg-8">
-            <div class="panel mb-3">
-                <div class="panel-header">
-                    <h5>📋 Informations de l'appel d'offres</h5>
+
+            <div class="detail-card">
+
+                <div class="detail-card-header">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                    <h5>Informations de l'appel d'offres</h5>
                 </div>
-                <div class="panel-body">
 
-                    <div style="margin-bottom: 16px;">
-                        <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Intitulé</div>
-                        <div style="font-size: 1.1rem; font-weight: 600; color: #0f172a;">{{ appel.titre }}</div>
+                <div class="detail-card-body">
+
+                    <!-- Intitulé -->
+                    <div class="detail-field">
+                        <span class="detail-label">Intitulé de l'appel d'offres</span>
+                        <div class="detail-title">{{ appel.titre }}</div>
                     </div>
 
-                    <div style="margin-bottom: 16px;">
-                        <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Description</div>
-                        <div style="font-size: 0.9rem; color: #1e293b;">{{ appel.description|linebreaksbr }}</div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Autorité contractante</div>
-                                <div style="font-size: 0.9rem;">{{ appel.autorite_contractante }}</div>
-                            </div>
+                    <!-- Description -->
+                    <div class="detail-field">
+                        <span class="detail-label">Description</span>
+                        <div class="detail-description">
+                            {% if appel.description %}
+                                {{ appel.description|linebreaksbr }}
+                            {% else %}
+                                <span class="detail-empty">Aucune description disponible.</span>
+                            {% endif %}
                         </div>
+                    </div>
+
+                    <hr class="my-4" style="border-color:#e2e8f0;">
+
+                    <!-- Informations générales -->
+                    <div class="row g-3">
+
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Montant estimé</div>
-                                <div style="font-size: 0.9rem;">
-                                    {% if appel.montant %}{{ appel.montant|floatformat:0 }} Ar{% else %}<span class="text-muted">Non précisé</span>{% endif %}
+                            <div class="detail-field">
+                                <span class="detail-label">Autorité contractante</span>
+                                <div class="detail-value">
+                                    {{ appel.autorite_contractante|default:"Non précisée" }}
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="row">
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Région</div>
-                                <div>
-                                    {% if appel.region %}<span class="badge-region">{{ appel.region }}</span>{% else %}<span class="text-muted">Non définie</span>{% endif %}
+                            <div class="detail-field">
+                                <span class="detail-label">Montant estimé</span>
+                                <div class="detail-value fw-bold">
+                                    {% if appel.montant %}
+                                        {{ appel.montant|floatformat:0 }} Ar
+                                    {% else %}
+                                        <span class="detail-empty">Non précisé</span>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
+
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Mode de passation</div>
-                                <div>
-                                    {% if appel.mode_passation %}<span class="badge-mode">{{ appel.mode_passation }}</span>{% else %}<span class="text-muted">Non défini</span>{% endif %}
+                            <div class="detail-field">
+                                <span class="detail-label">Région</span>
+                                <div class="detail-value">
+                                    {% if appel.region %}
+                                        <span class="detail-badge">{{ appel.region }}</span>
+                                    {% else %}
+                                        <span class="detail-empty">Non définie</span>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="row">
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Référence ARMP</div>
-                                <div class="ref-text">{{ appel.reference_armp|default:"Non précisée" }}</div>
+                            <div class="detail-field">
+                                <span class="detail-label">Mode de passation</span>
+                                <div class="detail-value">
+                                    {% if appel.mode_passation %}
+                                        <span class="detail-badge detail-badge-mode">
+                                            {{ appel.mode_passation }}
+                                        </span>
+                                    {% else %}
+                                        <span class="detail-empty">Non défini</span>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Numéro ARMP</div>
-                                <div class="ref-text">{{ appel.numero_armp|default:"Non précisé" }}</div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="row">
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Date de publication</div>
-                                <div style="font-size: 0.9rem;">{{ appel.date_publication|date:"d/m/Y" }}</div>
+                            <div class="detail-field">
+                                <span class="detail-label">Référence ARMP</span>
+                                <div class="detail-value">
+                                    <span class="detail-reference">
+                                        {{ appel.reference_armp|default:"Non précisée" }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
+
                         <div class="col-md-6">
-                            <div style="margin-bottom: 14px;">
-                                <div style="font-size: 0.7rem; text-transform: uppercase; color: #64748b; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px;">Date limite</div>
-                                <div style="font-size: 0.9rem;">{{ appel.date_limite|date:"d/m/Y" }}</div>
+                            <div class="detail-field">
+                                <span class="detail-label">Numéro ARMP</span>
+                                <div class="detail-value">
+                                    <span class="detail-reference">
+                                        {{ appel.numero_armp|default:"Non précisé" }}
+                                    </span>
+                                </div>
                             </div>
                         </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-field">
+                                <span class="detail-label">Date de publication</span>
+                                <div class="detail-value">
+                                    {% if appel.date_publication %}
+                                        <i class="fa-regular fa-calendar me-1 text-muted"></i>
+                                        {{ appel.date_publication|date:"d/m/Y" }}
+                                    {% else %}
+                                        <span class="detail-empty">Non précisée</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-field">
+                                <span class="detail-label">Date limite</span>
+                                <div class="detail-value">
+                                    {% if appel.date_limite %}
+                                        <i class="fa-regular fa-clock me-1 text-muted"></i>
+                                        {{ appel.date_limite|date:"d/m/Y" }}
+                                    {% else %}
+                                        <span class="detail-empty">Non précisée</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
 
                 </div>
             </div>
+
         </div>
 
-        <!-- Colonne latérale : IA -->
+        <!-- COLONNE LATÉRALE : IA ET HISTORIQUE -->
         <div class="col-lg-4">
 
             {% for c in classifications %}
-                {% if forloop.first %}
-                <div class="panel mb-3" style="background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); color: #fff; border: none;">
-                    <div class="panel-body">
-                        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8;">Secteur prédit par l'IA</div>
-                        <div style="font-size: 1.5rem; font-weight: 700; margin: 6px 0;">{{ c.secteur_predit.nom|default:"Non classé" }}</div>
-                        <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; margin-top: 12px;">Score de confiance</div>
-                        <div style="background: rgba(255,255,255,0.2); border-radius: 10px; height: 8px; margin-top: 8px; overflow: hidden;">
-                            <div style="background: #22c55e; height: 100%; width: {{ c.confiance|floatformat:0 }}0%;"></div>
-                        </div>
-                        <div style="margin-top: 8px; font-size: 0.9rem;">
-                            {{ c.confiance|floatformat:2 }} — soit {{ c.confiance|floatformat:2 }} de confiance
-                        </div>
-                    </div>
-                </div>
 
-                <div class="panel mb-3">
-                    <div class="panel-header">
-                        <h5>✅ Vérifier la classification</h5>
-                    </div>
-                    <div class="panel-body">
-                        <p class="text-muted small mb-2">
-                            Confirmez ou corrigez le secteur prédit par l'IA. Cette vérification sert à
-                            mesurer la précision du modèle (pour le mémoire).
-                        </p>
-                        <form method="post" action="{% url 'appels_offres:corriger_prediction' c.id %}">
-                            {% csrf_token %}
-                            <label class="form-label small">Secteur réel</label>
-                            <select name="secteur_reel" class="form-select form-select-sm mb-2" required>
-                                <option value="">-- Choisir --</option>
-                                {% for s in tous_les_secteurs %}
-                                    <option value="{{ s.id }}"
-                                        {% if c.secteur_reel and c.secteur_reel.id == s.id %}selected{% endif %}>
-                                        {{ s.nom }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                            <button type="submit" class="btn btn-primary btn-sm w-100">Enregistrer</button>
-                            {% if c.secteur_reel %}
-                            <p class="text-success small mt-2 mb-0">
-                                ✅ Déjà vérifié : <strong>{{ c.secteur_reel.nom }}</strong>
+                {% if forloop.first %}
+
+                    <!-- Résultat IA -->
+                    <div class="detail-card ia-card">
+
+                        <div class="detail-card-header">
+                            <i class="fa-solid fa-brain"></i>
+                            <h5>Classification intelligente</h5>
+                        </div>
+
+                        <div class="detail-card-body">
+
+                            <div class="ia-label">
+                                Secteur prédit par l'IA
+                            </div>
+
+                            <div class="ia-sector">
+                                {{ c.secteur_predit.nom|default:"Non classé" }}
+                            </div>
+
+                            <div class="ia-label mt-4">
+                                Score de confiance
+                            </div>
+
+                            <div class="ia-score">
+                                <i class="fa-solid fa-gauge-high"></i>
+                                {{ c.confiance|floatformat:2 }} / 1
+                            </div>
+
+                            <p class="ia-note mb-0">
+                                Score fourni par le modèle pour cette prédiction.
+                                Il ne représente pas à lui seul l'exactitude réelle du modèle.
                             </p>
-                            {% endif %}
-                        </form>
+
+                        </div>
                     </div>
-                </div>
+
+                    <!-- Vérification humaine -->
+                    <div class="detail-card verification-card">
+
+                        <div class="detail-card-header">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <h5>Vérifier la classification</h5>
+                        </div>
+
+                        <div class="detail-card-body">
+
+                            <p class="verification-intro">
+                                Confirmez ou corrigez le secteur prédit par l'IA.
+                                Cette vérification permet de constituer des données
+                                d'évaluation pour mesurer les performances du modèle.
+                            </p>
+
+                            <form method="post"
+                                  action="{% url 'appels_offres:corriger_prediction' c.id %}">
+
+                                {% csrf_token %}
+
+                                <label for="secteur_reel" class="form-label">
+                                    Secteur réel
+                                </label>
+
+                                <select
+                                    name="secteur_reel"
+                                    id="secteur_reel"
+                                    class="form-select mb-3"
+                                    required>
+
+                                    <option value="">-- Choisir un secteur --</option>
+
+                                    {% for s in tous_les_secteurs %}
+                                        <option value="{{ s.id }}"
+                                            {% if c.secteur_reel and c.secteur_reel.id == s.id %}selected{% endif %}>
+                                            {{ s.nom }}
+                                        </option>
+                                    {% endfor %}
+
+                                </select>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fa-solid fa-floppy-disk me-2"></i>
+                                    Enregistrer la vérification
+                                </button>
+
+                                {% if c.secteur_reel %}
+                                    <div class="verified-info">
+                                        <i class="fa-solid fa-circle-check me-1"></i>
+                                        Déjà vérifié :
+                                        <strong>{{ c.secteur_reel.nom }}</strong>
+                                    </div>
+                                {% endif %}
+
+                            </form>
+
+                        </div>
+                    </div>
+
                 {% endif %}
+
             {% empty %}
-                <div class="panel mb-3">
-                    <div class="panel-header">
+
+                <div class="detail-card">
+                    <div class="detail-card-header">
+                        <i class="fa-solid fa-brain"></i>
                         <h5>Classification IA</h5>
                     </div>
-                    <div class="panel-body">
-                        <p class="text-muted">Aucune prédiction enregistrée.</p>
+
+                    <div class="detail-empty-state">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Aucune prédiction enregistrée pour cet appel d'offres.
                     </div>
                 </div>
+
             {% endfor %}
 
-            <div class="panel">
-                <div class="panel-header">
-                    <h5>📜 Historique des prédictions</h5>
+            <!-- Historique des prédictions -->
+            <div class="detail-card">
+
+                <div class="detail-card-header">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h5>Historique des prédictions</h5>
                 </div>
-                <div class="panel-body">
+
+                <div class="detail-card-body">
+
                     {% for c in classifications %}
-                    <div style="border-left: 3px solid #1e3a5f; padding: 8px 12px; margin-bottom: 8px; background: #f8fafc; border-radius: 4px;">
-                        <strong style="font-size: 0.85rem;">{{ c.secteur_predit.nom|default:"—" }}</strong><br>
-                        <small style="color: #64748b; font-size: 0.75rem;">
-                            Confiance : {{ c.confiance|floatformat:2 }}<br>
-                            Le {{ c.date_prediction|date:"d/m/Y à H:i" }}
-                        </small>
-                    </div>
+
+                        <div class="history-item">
+
+                            <div class="history-icon">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+
+                            <div>
+                                <div class="history-sector">
+                                    {{ c.secteur_predit.nom|default:"Non classé" }}
+                                </div>
+
+                                <div class="history-meta">
+                                    Confiance : {{ c.confiance|floatformat:2 }} / 1
+                                    <br>
+                                    <i class="fa-regular fa-calendar me-1"></i>
+                                    {{ c.date_prediction|date:"d/m/Y à H:i" }}
+                                </div>
+                            </div>
+
+                        </div>
+
                     {% empty %}
-                    <p class="text-muted">Aucune prédiction.</p>
+
+                        <div class="detail-empty-state">
+                            <i class="fa-regular fa-folder-open"></i>
+                            Aucun historique de prédiction disponible.
+                        </div>
+
                     {% endfor %}
+
                 </div>
             </div>
 

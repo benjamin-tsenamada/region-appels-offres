@@ -1,0 +1,117 @@
+
+{% extends "appels_offres/base.html" %}
+
+{% block title %}{{ titre_page }} | Région Atsimo-Andrefana{% endblock %}
+{% block page_title %}{{ titre_page }}{% endblock %}
+{% block page_subtitle %}
+Gestion des données de référence de la plateforme.
+{% endblock %}
+
+{% block content %}
+<style>
+    .parameter-form-panel {
+        background: #fff;
+        border: 1px solid #e7edf3;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(25, 45, 70, .05);
+        max-width: 850px;
+        padding: 26px;
+    }
+
+    .parameter-form-panel label {
+        color: #34465a;
+        font-size: .9rem;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .parameter-form-panel .form-control,
+    .parameter-form-panel .form-select {
+        border-color: #dce4ec;
+        border-radius: 8px;
+        min-height: 42px;
+    }
+
+    .parameter-form-panel .form-control:focus,
+    .parameter-form-panel .form-select:focus {
+        border-color: #7895b5;
+        box-shadow: 0 0 0 .2rem rgba(80, 116, 155, .12);
+    }
+
+    .field-errors {
+        color: #b42318;
+        font-size: .82rem;
+        margin-top: 5px;
+    }
+
+    .form-help {
+        color: #718096;
+        font-size: .8rem;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="parameter-form-panel">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="row g-3">
+            {% for field in form %}
+                <div class="col-12 {% if field.name == 'nom' or field.name == 'code' %}col-md-6{% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="form-help">
+                            {{ field.help_text|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="field-errors">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="alert alert-light border mt-4 mb-0 small">
+            Les données déjà utilisées par des appels d'offres ou par l'historique de classification
+            sont protégées contre la suppression.
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+                {{ texte_bouton }}
+            </button>
+
+            <a href="{% url 'appels_offres:parametres' %}"
+               class="btn btn-outline-secondary">
+                Annuler
+            </a>
+        </div>
+
+    </form>
+</div>
+{% endblock %}

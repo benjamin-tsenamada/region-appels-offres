@@ -1,0 +1,252 @@
+
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Déconnexion | Région Atsimo-Andrefana{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs logout-breadcrumbs">
+    <a href="{% url 'admin:index' %}" class="logout-home-button">
+        <span>⌂</span>
+        Accueil
+    </a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Déconnexion</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* MASQUER LA BARRE LATERALE UNIQUEMENT SUR CETTE PAGE */
+    #nav-sidebar,
+    #toggle-nav-sidebar,
+    .toggle-nav-sidebar {
+        display: none !important;
+    }
+
+    /* Utiliser toute la largeur disponible */
+    #main {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    #content-start {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    /* Zone principale */
+    #content {
+        min-height: 65vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 18px;
+        box-sizing: border-box;
+        background: transparent !important;
+    }
+
+    /* Carte */
+    .logout-container {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .logout-card {
+        width: 100%;
+        max-width: 680px;
+        padding: 45px 38px;
+        box-sizing: border-box;
+        text-align: center;
+        background: rgba(20, 34, 56, 0.96);
+        border: 1px solid rgba(214, 173, 85, 0.65);
+        border-top: 4px solid #d6ad55;
+        border-radius: 15px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.30);
+    }
+
+    /* Symbole de confirmation */
+    .logout-icon {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #294563;
+        border: 2px solid #d6ad55;
+        color: #d6ad55;
+        font-size: 32px;
+        font-weight: 800;
+    }
+
+    /* Titre */
+    .logout-card h1 {
+        margin: 0 0 16px;
+        color: #ffffff !important;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    /* Message */
+    .logout-card p {
+        margin: 0 0 30px;
+        color: #e2e8f0 !important;
+        font-size: 15px;
+        line-height: 1.8;
+    }
+
+    /* Bouton de reconnexion */
+    .logout-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .logout-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-width: 230px;
+        min-height: 46px;
+        padding: 11px 22px;
+        box-sizing: border-box;
+        background: #294563;
+        border: 1px solid #d6ad55;
+        border-radius: 8px;
+        color: #ffffff !important;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .logout-action-button span {
+        color: #d6ad55;
+        font-size: 18px;
+    }
+
+    .logout-action-button:hover {
+        background: #d6ad55;
+        border-color: #e2e8f0;
+        color: #142238 !important;
+        transform: translateY(-2px);
+    }
+
+    .logout-action-button:hover span {
+        color: #142238;
+    }
+
+    /* Barre de navigation */
+    .logout-breadcrumbs {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px !important;
+        background: #294563 !important;
+        color: #ffffff !important;
+    }
+
+    .logout-home-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 34px;
+        padding: 7px 15px;
+        box-sizing: border-box;
+        background: #142238;
+        border: 1px solid #d6ad55;
+        border-radius: 7px;
+        color: #ffffff !important;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none !important;
+        transition: background 0.2s ease;
+    }
+
+    .logout-home-button span {
+        color: #d6ad55;
+        font-size: 16px;
+    }
+
+    .logout-home-button:hover {
+        background: #d6ad55;
+        color: #142238 !important;
+    }
+
+    .logout-home-button:hover span {
+        color: #142238;
+    }
+
+    .breadcrumb-separator {
+        color: #d6ad55;
+        font-size: 18px;
+    }
+
+    .breadcrumb-current {
+        color: #e2e8f0 !important;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Adaptation mobile */
+    @media (max-width: 600px) {
+        #content {
+            min-height: 60vh;
+            padding: 25px 14px;
+        }
+
+        .logout-card {
+            padding: 32px 20px;
+        }
+
+        .logout-card h1 {
+            font-size: 23px;
+        }
+
+        .logout-card p {
+            font-size: 14px;
+        }
+
+        .logout-action-button {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .logout-breadcrumbs {
+            padding: 10px 14px !important;
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="logout-container">
+    <div class="logout-card">
+
+        <div class="logout-icon">✓</div>
+
+        <h1>Déconnecté</h1>
+
+        <p>
+            Merci pour le temps que vous avez accordé à ce site aujourd’hui.
+        </p>
+
+        <div class="logout-actions">
+            <a href="{% url 'admin:login' %}" class="logout-action-button">
+                <span>↪</span>
+                Connectez-vous à nouveau
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

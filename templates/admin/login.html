@@ -1,166 +1,368 @@
+
 {% extends "admin/base.html" %}
 {% load i18n static %}
 
+{% block title %}Connexion Admin | Région Atsimo-Andrefana{% endblock %}
+
 {% block extrastyle %}
 {{ block.super }}
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-    /* =========================================
-       NETTOYAGE TOTAL DE L'ADMIN DJANGO
-       ========================================= */
-    #header, #footer, #breadcrumbs, #nav-sidebar, 
-    .toggle-nav-sidebar, #content h1, .errornote {
-        display: none !important;
-    }
-    
-    #container, #content {
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
+    :root {
+        --navy: #142238;
+        --steel: #294563;
+        --gold: #d6ad55;
+        --text: #243449;
+        --muted: #64748b;
+        --border: #dce4ed;
     }
 
     html, body {
-        height: 100% !important;
+        min-height: 100%;
         margin: 0 !important;
         padding: 0 !important;
     }
 
-    /* Image de fond Toliara */
-    body {
-        background: linear-gradient(rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.8)),
-                    url("{% static 'images/toliara.jpg' %}") no-repeat center center fixed !important;
-        background-size: cover !important;
+    body.login {
+        min-height: 100vh;
+        background:
+            linear-gradient(
+                rgba(15, 23, 42, 0.72),
+                rgba(15, 23, 42, 0.84)
+            ),
+            url("{% static 'images/toliara.jpg' %}")
+            center / cover fixed no-repeat !important;
+        font-family: "Segoe UI", Arial, sans-serif !important;
+    }
+
+    #header,
+    #footer,
+    #breadcrumbs,
+    #nav-sidebar,
+    .toggle-nav-sidebar,
+    body.login #content h1,
+body.login #content-main h1 {
+    display: none !important;
+}
+
+    #container,
+    #content,
+    #content-main {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        float: none !important;
+        box-sizing: border-box !important;
+    }
+
+    #container {
+        min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-family: -apple-system, system-ui, "Segoe UI", sans-serif;
     }
 
-    .login-wrapper {
-        width: 100%;
-        max-width: 900px;
-        padding: 20px;
+    #content {
         display: flex;
-        flex-direction: column;
-        align-items: center;
+        justify-content: center;
     }
 
-    /* Titre au-dessus de la carte */
+    #content-main {
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Largeur stable, indépendante des messages d'erreur */
+    .login-wrapper {
+        width: min(1100px, calc(100vw - 40px));
+        max-width: 1100px;
+        padding: 24px 0;
+        margin: auto;
+        box-sizing: border-box;
+    }
+
     .login-header {
         text-align: center;
         color: white;
-        margin-bottom: 30px;
-        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        margin-bottom: 20px;
     }
-    .login-header h1 { font-size: 1.8rem; font-weight: 800; margin: 0; }
-    .login-header .subtitle {
+
+    .login-header h1 {
+        color: white;
+        font-size: 27px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .subtitle {
         display: inline-block;
-        background: #eab308;
-        color: #0f172a;
-        padding: 4px 15px;
-        border-radius: 4px;
-        font-weight: 700;
-        font-size: 0.9rem;
         margin-top: 10px;
-        letter-spacing: 1px;
+        padding: 6px 18px;
+        background: var(--gold);
+        color: var(--navy);
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
     }
 
-    /* La carte blanche centrale */
     .login-card {
-        background: white;
-        border-radius: 20px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
         display: flex;
+        flex-direction: row;
+        align-items: stretch;
         width: 100%;
+        box-sizing: border-box;
+        background: white;
+        border-radius: 16px;
         overflow: hidden;
+        box-shadow: 0 22px 65px rgba(0, 0, 0, 0.35);
     }
 
-    /* Partie gauche : Fond Bleu Nuit */
     .login-left {
-        background: #0f172a; /* Bleu nuit */
-        width: 40%;
-        padding: 40px;
+        flex: 0 0 35%;
+        min-width: 0;
+        padding: 30px 24px;
+        box-sizing: border-box;
+        background: linear-gradient(145deg, var(--navy), var(--steel));
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
+        border-top: 4px solid var(--gold);
     }
-    .login-left img { 
-        width: 130px; 
-        margin-bottom: 20px; 
-        background: white; 
-        border-radius: 50%; 
-        padding: 4px; 
+
+    .login-left img {
+        width: 105px;
+        height: 105px;
+        object-fit: contain;
+        padding: 8px;
+        box-sizing: border-box;
+        background: white;
+        border: 3px solid var(--gold);
+        border-radius: 50%;
+        margin-bottom: 18px;
     }
-    .login-left p { 
-        font-size: 0.9rem; 
-        color: #cbd5e1; /* Gris clair pour contraster avec le bleu nuit */
-        font-style: italic; 
+
+    .login-left h2 {
+        color: white;
+        font-size: 19px;
+        margin: 0 0 10px;
+    }
+
+    .gold-line {
+        width: 48px;
+        height: 3px;
+        background: var(--gold);
+        margin: 12px auto;
+    }
+
+    .login-left p {
+        color: #dbe4ef;
+        font-size: 13px;
+        line-height: 1.6;
+        font-style: italic;
         margin: 0;
     }
 
-    /* Partie droite : Formulaire */
     .login-right {
-        width: 60%;
-        padding: 50px 40px;
+        flex: 1 1 65%;
+        min-width: 0;
+        padding: 32px 45px;
+        box-sizing: border-box;
+        background: white;
     }
 
-    .form-group { margin-bottom: 20px; }
-    .form-group label { font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 8px; display: block; }
-    
-    .input-icon-wrapper { position: relative; }
-    .input-icon-wrapper i {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
+    .login-form-title {
+        color: var(--navy);
+        font-size: 23px;
+        font-weight: 800;
+        margin: 0 0 6px;
     }
-    .input-icon-wrapper input {
+
+    .login-form-subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 22px;
+    }
+
+    #login-form,
+    .form-group {
         width: 100%;
-        padding: 12px 15px 12px 45px;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        font-size: 0.95rem;
-        transition: all 0.2s;
-        background: #f8fafc;
+        box-sizing: border-box;
     }
-    .input-icon-wrapper input:focus {
-        border-color: #0f172a;
-        outline: none;
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .input-icon-wrapper {
+        display: flex;
+        align-items: center;
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    .input-icon-wrapper:focus-within {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(214, 173, 85, 0.17);
         background: white;
-        box-shadow: 0 0 0 4px rgba(15,23,42,0.1);
+    }
+
+    .input-icon-wrapper input {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: 100%;
+        height: 44px;
+        padding: 0 13px;
+        box-sizing: border-box;
+        border: 0 !important;
+        outline: none;
+        background: transparent;
+        color: var(--text);
+        font: 14px "Segoe UI", Arial, sans-serif;
+    }
+
+    .toggle-password {
+        flex-shrink: 0;
+        width: 44px;
+        height: 40px;
+        margin: 2px 4px 2px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--steel);
+        cursor: pointer;
+    }
+
+    .toggle-password:hover {
+        background: #e8edf3;
+        color: var(--navy);
+    }
+
+    .toggle-password:focus-visible {
+        outline: 2px solid var(--gold);
+    }
+
+    .toggle-password svg {
+        width: 21px;
+        height: 21px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .errornote {
+        padding: 10px 12px;
+        margin: 0 0 14px;
+        color: #991b1b !important;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .errorlist {
+        color: #b91c1c;
+        font-size: 12px;
+        margin: 6px 0;
     }
 
     .submit-btn {
-        width: 100%;
-        background: #0f172a;
-        color: white;
-        border: none;
-        padding: 14px;
-        border-radius: 10px;
-        font-weight: 700;
-        font-size: 1rem;
-        margin-top: 10px;
-        cursor: pointer;
-        transition: all 0.2s;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 16px;
+        box-sizing: border-box;
+        background: var(--navy);
+        color: white;
+        border: 1px solid var(--navy);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
     }
-    .submit-btn:hover { background: #1e293b; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
 
-    @media (max-width: 768px) {
-        .login-card { flex-direction: column; }
-        .login-left { width: 100%; padding: 30px; }
-        .login-right { width: 100%; padding: 30px 20px; }
+    .submit-btn:hover {
+        background: var(--steel);
+    }
+
+    .arrow {
+        color: var(--gold);
+        font-size: 17px;
+    }
+
+    .login-footer {
+        margin-top: 18px;
+        color: #e2e8f0;
+        font-size: 12px;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    .login-footer strong {
+        color: var(--gold);
+    }
+
+    @media (max-width: 700px) {
+        body.login {
+            background-attachment: scroll !important;
+        }
+
+        .login-wrapper {
+            width: calc(100vw - 24px);
+        }
+
+        .login-card {
+            flex-direction: column;
+        }
+
+        .login-left {
+            flex: none;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .login-left img {
+            width: 75px;
+            height: 75px;
+            margin-bottom: 10px;
+        }
+
+        .login-right {
+            width: 100%;
+            padding: 24px 20px;
+        }
+
+        .login-header h1 {
+            font-size: 21px;
+        }
     }
 </style>
 {% endblock %}
@@ -169,71 +371,134 @@
 
 {% block content %}
 <div class="login-wrapper">
-    <!-- En-tête au dessus -->
+
     <div class="login-header">
         <h1>Région Atsimo-Andrefana</h1>
-        <div class="subtitle">— Administration —</div>
+        <div class="subtitle">Administration</div>
     </div>
 
-    <!-- Carte de connexion -->
     <div class="login-card">
-        <!-- Côté gauche (Logo sur fond bleu nuit) -->
         <div class="login-left">
-            <img src="{% static 'images/logo_region.jpg' %}" alt="Logo Grand">
-            <p>"Ensemble pour<br>le développement"</p>
+            <img src="{% static 'images/logo_region.jpg' %}"
+                 alt="Logo Région Atsimo-Andrefana">
+            <h2>Région Atsimo-Andrefana</h2>
+            <div class="gold-line"></div>
+            <p>« Ensemble pour<br>le développement »</p>
         </div>
 
-        <!-- Côté droit (Formulaire) -->
         <div class="login-right">
+            <h2 class="login-form-title">Bienvenue</h2>
+            <p class="login-form-subtitle">
+                Connectez-vous à votre espace d'administration.
+            </p>
+
             {% if form.errors and not form.non_field_errors %}
-                <p class="errornote" style="display:block !important; color: #dc2626; font-size: 0.85rem; font-weight:600; margin-bottom:15px;">
+                <p class="errornote">
                     Veuillez corriger les erreurs ci-dessous.
                 </p>
             {% endif %}
-            {% if form.non_field_errors %}
-                {% for error in form.non_field_errors %}
-                    <p class="errornote" style="display:block !important; color: #dc2626; font-size: 0.85rem; font-weight:600; margin-bottom:15px;">{{ error }}</p>
-                {% endfor %}
-            {% endif %}
+
+            {% for error in form.non_field_errors %}
+                <p class="errornote">{{ error }}</p>
+            {% endfor %}
 
             <form action="{{ app_path }}" method="post" id="login-form">
                 {% csrf_token %}
-                
+
                 <div class="form-group">
-                    <label for="id_username">Nom d'utilisateur :</label>
+                    <label for="id_username">Adresse e-mail</label>
                     <div class="input-icon-wrapper">
-                        <i class="fa-solid fa-user"></i>
                         {{ form.username }}
                     </div>
+                    {{ form.username.errors }}
                 </div>
 
                 <div class="form-group">
-                    <label for="id_password">Mot de passe :</label>
+                    <label for="id_password">Mot de passe</label>
                     <div class="input-icon-wrapper">
-                        <i class="fa-solid fa-lock"></i>
                         {{ form.password }}
+
+                        <button type="button"
+                                id="toggle-password"
+                                class="toggle-password"
+                                aria-label="Afficher le mot de passe"
+                                aria-controls="id_password"
+                                aria-pressed="false"
+                                title="Afficher le mot de passe">
+
+                            <svg id="eye-open" viewBox="0 0 24 24"
+                                 aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+
+                            <svg id="eye-closed" viewBox="0 0 24 24"
+                                 aria-hidden="true" style="display:none;">
+                                <path d="M3 3l18 18"></path>
+                                <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+                                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3.1 3.9"></path>
+                                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.3-1.5"></path>
+                            </svg>
+                        </button>
                     </div>
-                    <input type="hidden" name="next" value="{{ next }}">
+                    {{ form.password.errors }}
                 </div>
 
+                <input type="hidden" name="next" value="{{ next }}">
+
                 <button type="submit" class="submit-btn">
-                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Connexion
+                    <span class="arrow">→</span>
+                    Connexion à l'administration
                 </button>
             </form>
         </div>
     </div>
-    
-    <div style="text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 30px;">
-        <i class="fa-solid fa-building-columns"></i> Plateforme de gestion des appels d'offres publics
+
+    <div class="login-footer">
+        Région Atsimo-Andrefana<br>
+        <strong>
+            Plateforme intelligente de suivi des appels d'offres publics
+        </strong>
     </div>
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const userField = document.getElementById("id_username");
-        const passField = document.getElementById("id_password");
-        if(userField) { userField.placeholder = "Entrez votre identifiant"; }
-        if(passField) { passField.placeholder = "Entrez votre mot de passe"; }
-    });
+document.addEventListener("DOMContentLoaded", function () {
+    const email = document.getElementById("id_username");
+    const password = document.getElementById("id_password");
+    const toggle = document.getElementById("toggle-password");
+    const eyeOpen = document.getElementById("eye-open");
+    const eyeClosed = document.getElementById("eye-closed");
+
+    if (email) {
+        email.type = "email";
+        email.placeholder = "Entrez votre adresse e-mail";
+        email.autocomplete = "username";
+    }
+
+    if (password) {
+        password.placeholder = "Entrez votre mot de passe";
+        password.autocomplete = "current-password";
+    }
+
+    if (password && toggle && eyeOpen && eyeClosed) {
+        toggle.addEventListener("click", function () {
+            const visible = password.type === "password";
+
+            password.type = visible ? "text" : "password";
+            eyeOpen.style.display = visible ? "none" : "block";
+            eyeClosed.style.display = visible ? "block" : "none";
+
+            toggle.setAttribute("aria-pressed", String(visible));
+
+            const label = visible
+                ? "Masquer le mot de passe"
+                : "Afficher le mot de passe";
+
+            toggle.setAttribute("aria-label", label);
+            toggle.setAttribute("title", label);
+        });
+    }
+});
 </script>
 {% endblock %}

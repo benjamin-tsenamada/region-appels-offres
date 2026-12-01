@@ -1,0 +1,443 @@
+
+{% extends "appels_offres/base.html" %}
+
+{% block title %}À propos de la plateforme{% endblock %}
+
+{% block content %}
+<style>
+    .apropos-page {
+        color: #293b50;
+    }
+
+    .apropos-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 34px;
+        border-radius: 15px;
+        background: linear-gradient(120deg, #172f50, #315b80);
+        color: white;
+        margin-bottom: 24px;
+        box-shadow: 0 5px 18px rgba(24, 48, 76, .13);
+    }
+
+    .apropos-hero h1 {
+        font-size: 1.7rem;
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .apropos-hero p {
+        color: #e0eaf4;
+        font-size: .96rem;
+        line-height: 1.8;
+        max-width: 850px;
+        margin-bottom: 0;
+    }
+
+    .apropos-eyebrow {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.13);
+        color: #e6eff8;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        margin-bottom: 14px;
+        text-transform: uppercase;
+    }
+
+    .apropos-card {
+        height: 100%;
+        background: white;
+        border: 1px solid #e4eaf1;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 3px 12px rgba(31, 55, 80, .045);
+    }
+
+    .apropos-card h2 {
+        color: #244766;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .apropos-card p {
+        color: #617186;
+        font-size: .9rem;
+        line-height: 1.75;
+        margin-bottom: 0;
+    }
+
+    .apropos-section-title {
+        color: #203b5b;
+        font-size: 1.15rem;
+        font-weight: 750;
+        margin-bottom: 15px;
+    }
+
+    .apropos-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #edf3f9;
+        color: #315b83;
+        font-size: 1.25rem;
+        margin-bottom: 15px;
+    }
+
+    .apropos-feature {
+        display: flex;
+        gap: 13px;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .apropos-feature:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .apropos-feature-icon {
+        flex: 0 0 35px;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #edf3f9;
+        color: #315b83;
+        border-radius: 8px;
+    }
+
+    .apropos-feature strong {
+        display: block;
+        color: #344d68;
+        font-size: .9rem;
+        margin-bottom: 4px;
+    }
+
+    .apropos-feature span {
+        display: block;
+        color: #718096;
+        font-size: .84rem;
+        line-height: 1.6;
+    }
+
+    .apropos-tech {
+        display: inline-block;
+        margin: 4px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        background: #f0f4f8;
+        border: 1px solid #e1e8ef;
+        color: #405a75;
+        font-size: .83rem;
+        font-weight: 600;
+    }
+
+    .apropos-footer {
+        background: #f1f5f9;
+        border: 1px solid #e1e8ef;
+        border-radius: 11px;
+        padding: 20px;
+        text-align: center;
+        color: #617186;
+        font-size: .86rem;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 768px) {
+        .apropos-hero {
+            padding: 23px;
+        }
+
+        .apropos-hero h1 {
+            font-size: 1.4rem;
+        }
+
+        .apropos-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="apropos-page">
+
+    <!-- Présentation générale -->
+    <section class="apropos-hero">
+        <div class="apropos-eyebrow">
+            Présentation de la plateforme
+        </div>
+
+        <h1>
+            <i class="bi bi-buildings me-2"></i>
+            Plateforme intelligente de suivi des appels d'offres publics
+        </h1>
+
+        <p>
+            Une solution numérique destinée à faciliter la consultation,
+            le suivi, l'organisation et l'analyse des appels d'offres publics,
+            avec une classification automatique par intelligence artificielle,
+            adaptée aux besoins de la Région Atsimo-Andrefana.
+        </p>
+    </section>
+
+    <!-- Objectif et contexte -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+            <div class="apropos-card">
+                <div class="apropos-icon">
+                    <i class="bi bi-bullseye"></i>
+                </div>
+
+                <h2>Objectif du projet</h2>
+
+                <p>
+                    Cette plateforme a pour objectif de centraliser les
+                    informations relatives aux appels d'offres publics,
+                    de simplifier leur consultation et de réduire le temps
+                    consacré à leur recherche et à leur suivi.
+                    Elle met à disposition des outils de recherche,
+                    de filtrage, de visualisation géographique,
+                    de statistiques et de classification automatique.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="apropos-card">
+                <div class="apropos-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <h2>Contexte d'application</h2>
+
+                <p>
+                    Le projet est réalisé dans le contexte de la Région
+                    Atsimo-Andrefana, dont le chef-lieu est Toliara.
+                    Il vise à améliorer l'accès aux informations relatives
+                    aux marchés publics et à offrir un outil d'aide
+                    à la consultation et au suivi des opportunités
+                    de commande publique.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Fonctionnalités -->
+    <section class="apropos-card mb-4">
+        <h2 class="apropos-section-title">
+            <i class="bi bi-grid-1x2 me-2"></i>
+            Principales fonctionnalités
+        </h2>
+
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                    <div>
+                        <strong>Tableau de bord</strong>
+                        <span>
+                            Vue synthétique des appels d'offres et des
+                            principaux indicateurs de la plateforme.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <div>
+                        <strong>Consultation et recherche</strong>
+                        <span>
+                            Recherche multicritère et consultation
+                            détaillée des appels d'offres enregistrés.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <div>
+                        <strong>Classification automatique</strong>
+                        <span>
+                            Identification automatique du secteur
+                            correspondant à chaque appel d'offres
+                            à partir de son contenu textuel.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <div>
+                        <strong>Performance de l'intelligence artificielle</strong>
+                        <span>
+                            Suivi des prédictions, de leur niveau
+                            de confiance et des corrections effectuées.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+                    <div>
+                        <strong>Statistiques et analyses</strong>
+                        <span>
+                            Analyse des appels d'offres par secteur,
+                            procédure et autres critères disponibles.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-map"></i>
+                    </div>
+                    <div>
+                        <strong>Visualisation cartographique</strong>
+                        <span>
+                            Représentation géographique des informations
+                            lorsque les données de localisation sont disponibles.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+                    <div>
+                        <strong>Synchronisation des données</strong>
+                        <span>
+                            Importation et actualisation des informations
+                            issues du portail de l'ARMP.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="apropos-feature">
+                    <div class="apropos-feature-icon">
+                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                    </div>
+                    <div>
+                        <strong>Rapports et exportations</strong>
+                        <span>
+                            Consultation des résultats filtrés et exportation
+                            des données au format CSV.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Intelligence artificielle -->
+    <section class="apropos-card mb-4">
+        <div class="apropos-icon">
+            <i class="bi bi-robot"></i>
+        </div>
+
+        <h2>Classification intelligente des appels d'offres</h2>
+
+        <p>
+            Le module d'intelligence artificielle analyse le titre et la
+            description des appels d'offres afin de proposer automatiquement
+            un secteur d'activité. La classification repose sur une approche
+            d'apprentissage automatique associant la représentation textuelle
+            TF-IDF et un modèle de classification SVM linéaire calibré.
+        </p>
+
+        <div class="mt-3">
+            <span class="apropos-tech">TF-IDF</span>
+            <span class="apropos-tech">Linear SVM</span>
+            <span class="apropos-tech">Scikit-learn</span>
+            <span class="apropos-tech">Classification automatique</span>
+        </div>
+    </section>
+
+    <!-- Technologies -->
+    <section class="apropos-card mb-4">
+        <h2 class="apropos-section-title">
+            <i class="bi bi-code-slash me-2"></i>
+            Technologies utilisées
+        </h2>
+
+        <p class="mb-3">
+            La plateforme s'appuie sur un ensemble de technologies
+            complémentaires pour assurer le développement web,
+            le traitement des données, la classification automatique
+            et la visualisation des informations.
+        </p>
+
+        <div>
+            <span class="apropos-tech">Python</span>
+            <span class="apropos-tech">Django</span>
+            <span class="apropos-tech">PostgreSQL</span>
+            <span class="apropos-tech">SQLite</span>
+            <span class="apropos-tech">Bootstrap</span>
+            <span class="apropos-tech">JavaScript</span>
+            <span class="apropos-tech">Chart.js</span>
+            <span class="apropos-tech">Leaflet</span>
+            <span class="apropos-tech">Pandas</span>
+            <span class="apropos-tech">NumPy</span>
+            <span class="apropos-tech">Scikit-learn</span>
+            <span class="apropos-tech">Git</span>
+            <span class="apropos-tech">GitHub</span>
+            <span class="apropos-tech">Render</span>
+            <span class="apropos-tech">Neon</span>
+        </div>
+    </section>
+
+    <!-- Cadre académique -->
+    <section class="apropos-card mb-4">
+        <div class="apropos-icon">
+            <i class="bi bi-mortarboard"></i>
+        </div>
+
+        <h2>Cadre académique et institutionnel</h2>
+
+        <p>
+            Ce projet est réalisé dans le cadre de la formation de Master 2
+            à l'École Nationale d'Informatique (ENI), Université de
+            Fianarantsoa. Il porte sur la conception et le développement
+            d'une plateforme intelligente de suivi en temps réel et de
+            classification automatique des appels d'offres publics,
+            avec une application à la Région Atsimo-Andrefana.
+        </p>
+    </section>
+
+    <!-- Footer -->
+    <div class="apropos-footer">
+        <strong class="d-block mb-1">
+            Plateforme intelligente de suivi et de classification
+            des appels d'offres publics
+        </strong>
+        Application à la Région Atsimo-Andrefana
+        <div class="mt-2">
+            Projet académique — Master 2 Informatique — ENI
+        </div>
+    </div>
+
+</div>
+{% endblock %}

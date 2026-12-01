@@ -1,0 +1,272 @@
+{% extends "appels_offres/base.html" %}
+
+{% block title %}Gestion des utilisateurs | Région Atsimo-Andrefana{% endblock %}
+{% block page_title %}Gestion des utilisateurs{% endblock %}
+{% block page_subtitle %}
+Administration des comptes et des rôles de la plateforme.
+{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --users-navy: #172554;
+        --users-navy-hover: #263b63;
+        --users-gold: #b89a61;
+        --users-gold-soft: #f1eadb;
+        --users-slate: #475569;
+        --users-border: #e4e7ec;
+    }
+
+    .users-panel {
+        background: #ffffff;
+        border: 1px solid var(--users-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, .07);
+        padding: 24px;
+    }
+
+    .users-panel h2 {
+        color: var(--users-navy);
+        font-weight: 800;
+        letter-spacing: -.25px;
+    }
+
+    .users-panel .users-count {
+        color: #748094;
+        font-size: .84rem;
+    }
+
+    .btn-users-primary {
+        align-items: center;
+        background: var(--users-navy);
+        border: 1px solid var(--users-navy);
+        border-radius: 9px;
+        color: #ffffff;
+        display: inline-flex;
+        font-size: .88rem;
+        font-weight: 700;
+        gap: 5px;
+        justify-content: center;
+        min-height: 40px;
+        padding: 9px 15px;
+        text-decoration: none;
+        transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .btn-users-primary:hover,
+    .btn-users-primary:focus {
+        background: var(--users-navy-hover);
+        border-color: var(--users-navy-hover);
+        box-shadow: 0 4px 12px rgba(23, 37, 84, .18);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .users-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        color: #344054;
+        font-size: .86rem;
+    }
+
+    .users-table thead th {
+        background: #f6f4ef;
+        border-bottom: 1px solid #e8e2d6;
+        color: #596273;
+        font-size: .73rem;
+        font-weight: 800;
+        letter-spacing: .045em;
+        padding: 14px 12px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .users-table tbody td {
+        border-bottom: 1px solid #edf0f2;
+        color: #344054;
+        padding: 13px 12px;
+        vertical-align: middle;
+    }
+
+    .users-table tbody tr:hover td {
+        background: #fbfaf7;
+    }
+
+    .users-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .users-table strong {
+        color: #172554;
+        font-weight: 750;
+    }
+
+    .role-pill,
+    .status-pill {
+        border-radius: 30px;
+        display: inline-block;
+        font-size: .76rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        white-space: nowrap;
+    }
+
+    /* Rôles : tons neutres et or doux, sans bleu clair */
+    .role-admin { background: #f1eadb; color: #6d572f; }
+    .role-responsable { background: #e8eee9; color: #48614e; }
+    .role-agent { background: #eef0f2; color: #58616d; }
+
+    .status-active { background: #e8f1eb; color: #356348; }
+    .status-inactive { background: #f8eaea; color: #9b4141; }
+
+    .btn-users-outline {
+        background: #ffffff;
+        border: 1px solid #c8b78f;
+        border-radius: 7px;
+        color: #725c32;
+        font-weight: 700;
+        padding: 5px 11px;
+    }
+
+    .btn-users-outline:hover,
+    .btn-users-outline:focus {
+        background: var(--users-gold-soft);
+        border-color: var(--users-gold);
+        color: #5f4b27;
+    }
+
+    .users-feedback {
+        border-radius: 10px;
+        font-size: .86rem;
+    }
+
+    .users-feedback-info {
+        background: #f4f1e9;
+        border-color: #e6decd;
+        color: #65583e;
+    }
+
+    .users-feedback-success {
+        background: #edf4ef;
+        border-color: #d7e7dc;
+        color: #356348;
+    }
+
+    .users-feedback-error,
+    .users-feedback-danger {
+        background: #fbefef;
+        border-color: #f0d6d6;
+        color: #923f3f;
+    }
+
+    @media (max-width: 767px) {
+        .users-panel { padding: 15px; }
+        .users-table { min-width: 720px; }
+        .users-panel .users-heading-row { align-items: stretch !important; }
+        .users-panel .users-heading-row > a { width: 100%; }
+    }
+</style>
+
+<div class="users-panel">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 users-heading-row">
+        <div>
+            <h2 class="h5 mb-1">Comptes de la plateforme</h2>
+            <p class="users-count mb-0">
+                {{ utilisateurs|length }} compte(s) enregistré(s)
+            </p>
+        </div>
+        <a href="{% url 'appels_offres:creer_utilisateur' %}" class="btn btn-users-primary">
+            <i class="bi bi-person-plus me-1"></i> Nouvel utilisateur
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert users-feedback users-feedback-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-hover users-table mb-0">
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Nom complet</th>
+                    <th>Rôle</th>
+                    <th>État</th>
+                    <th>Inscription</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for utilisateur in utilisateurs %}
+                    <tr>
+                        <td>
+                            <strong>{{ utilisateur.username }}</strong>
+                            {% if utilisateur.email %}
+                                <div class="small text-muted">{{ utilisateur.email }}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ utilisateur.first_name }} {{ utilisateur.last_name }}</td>
+                        <td>
+                            {% for groupe in utilisateur.groups.all %}
+                                <span class="role-pill
+                                    {% if groupe.name == 'Administrateur' %}role-admin
+                                    {% elif groupe.name == 'Responsable' %}role-responsable
+                                    {% elif groupe.name == 'Agent' %}role-agent
+                                    {% endif %}">
+                                    {{ groupe.name }}
+                                </span>
+                            {% empty %}
+                                <span class="text-muted small">Aucun rôle</span>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if utilisateur.is_active %}
+                                <span class="status-pill status-active">Actif</span>
+                            {% else %}
+                                <span class="status-pill status-inactive">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ utilisateur.date_joined|date:"d/m/Y" }}</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                <a href="{% url 'appels_offres:modifier_utilisateur' utilisateur.id %}"
+                                   class="btn btn-sm btn-users-outline">
+                                    Modifier
+                                </a>
+                                {% if utilisateur.id != request.user.id %}
+                                    <form method="post"
+                                          action="{% url 'appels_offres:changer_etat_utilisateur' utilisateur.id %}"
+                                          class="d-inline">
+                                        {% csrf_token %}
+                                        {% if utilisateur.is_active %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Désactiver ce compte ? Son historique sera conservé.');">
+                                                Désactiver
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" class="btn btn-sm btn-outline-success">
+                                                Réactiver
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            Aucun utilisateur enregistré.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,20 +1,394 @@
-{% extends "admin/base.html" %}
-{% load static %}
 
-{% block title %}{{ title }} | Région Atsimo-Andrefana{% endblock %}
+{% extends "admin/base.html" %}
+{% load static i18n %}
+
+{% block title %}Admin | Région Atsimo-Andrefana{% endblock %}
 
 {% block branding %}
 <h1 id="site-name">
-    <a href="{% url 'admin:index' %}">
-        <img src="{% static 'images/logo_region.jpg' %}" alt="Logo" style="height: 35px; border-radius: 50%; background: white; padding: 2px;">
-        Région Atsimo-Andrefana — Administration
-    </a>
+    <a href="{% url 'admin:index' %}">Admin — Région Atsimo-Andrefana</a>
 </h1>
+{% endblock %}
+
+{# Suppression du message Bienvenue, admin. #}
+{% block welcome-msg %}{% endblock %}
+
+{% block userlinks %}
+<div class="admin-action-buttons">
+
+    <a href="{{ site_url|default:'/' }}" class="admin-action-button site-button">
+        <span class="action-icon">⌂</span>
+        Voir le site
+    </a>
+
+    {% if user.has_usable_password %}
+    <a href="{% url 'admin:password_change' %}" class="admin-action-button password-button">
+        <span class="action-icon">⚙</span>
+        Modifier le mot de passe
+    </a>
+    {% endif %}
+
+    <form method="post" action="{% url 'admin:logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="admin-action-button logout-button">
+            <span class="action-icon">↪</span>
+            Déconnexion
+        </button>
+    </form>
+
+</div>
 {% endblock %}
 
 {% block extrastyle %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/admin_custom.css' %}?v=1000">
-{% endblock %}
+<style>
+    :root {
+        color-scheme: light;
 
-{% block nav-global %}{% endblock %}
+        --primary: #142238;
+        --secondary: #294563;
+        --accent: #d6ad55;
+        --primary-fg: #ffffff;
+
+        --body-fg: #243449;
+        --body-bg: #ffffff;
+        --body-quiet-color: #64748b;
+        --body-loud-color: #142238;
+
+        --header-color: #ffffff;
+        --header-branding-color: #ffffff;
+        --header-bg: #142238;
+        --header-link-color: #ffffff;
+
+        --breadcrumbs-fg: #ffffff;
+        --breadcrumbs-link-fg: #ffffff;
+        --breadcrumbs-bg: #294563;
+
+        --link-fg: #725c32;
+        --link-hover-color: #142238;
+        --link-selected-fg: #142238;
+
+        --hairline-color: #e4e8ed;
+        --border-color: #dce4ed;
+
+        --button-fg: #ffffff;
+        --button-bg: #142238;
+        --default-button-bg: #142238;
+        --default-button-hover-bg: #294563;
+
+        --close-button-bg: #64748b;
+        --close-button-hover-bg: #475569;
+
+        --delete-button-bg: #9b4141;
+        --delete-button-hover-bg: #7f3030;
+
+        --object-tools-fg: #ffffff;
+        --object-tools-bg: #8b7448;
+        --object-tools-hover-bg: #725c32;
+
+        --selected-row: #f3eee3;
+        --selected-row-cell: #f3eee3;
+        --darkened-bg: #f1f5f9;
+    }
+
+    html {
+        min-height: 100%;
+        background: #142238;
+    }
+
+    body {
+        min-height: 100vh;
+        background:
+            linear-gradient(
+                rgba(15, 23, 42, 0.78),
+                rgba(15, 23, 42, 0.86)
+            ),
+            url("/static/images/toliara.jpg") center / cover fixed !important;
+        color: #243449;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    #container {
+        min-height: 100vh;
+        background: transparent !important;
+    }
+
+    #header {
+        background: #142238;
+        color: #ffffff;
+        border-bottom: 3px solid #d6ad55;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 24px;
+    }
+
+    #site-name {
+        margin: 0;
+        padding: 0;
+    }
+
+    #site-name a,
+    #user-tools,
+    #user-tools a {
+        color: #ffffff !important;
+    }
+
+    #site-name a {
+        font-weight: 750;
+        letter-spacing: .01em;
+    }
+
+    /* Barre des actions administrateur */
+    #user-tools {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        font-size: 13px;
+        text-align: right;
+    }
+
+    .admin-action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .admin-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 14px;
+        box-sizing: border-box;
+        border: 1px solid rgba(214, 173, 85, 0.65);
+        border-radius: 7px;
+        background: #294563;
+        color: #ffffff !important;
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition:
+            background 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .admin-action-button:hover {
+        background: #8b7448;
+        border-color: #d6ad55;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
+    .action-icon {
+        color: #f0cf83;
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .logout-form {
+        display: inline-flex;
+        margin: 0;
+        padding: 0;
+    }
+
+    .logout-button {
+        background: #8b4141;
+        border-color: #a75b5b;
+    }
+
+    .logout-button:hover {
+        background: #a33434;
+        border-color: #d88a8a;
+    }
+
+    .breadcrumbs {
+        background: #294563;
+        color: #ffffff;
+    }
+
+    .breadcrumbs a {
+        color: #ffffff !important;
+    }
+
+    #content,
+    #content-main,
+    #content-related {
+        color: #243449;
+    }
+
+    .module,
+    .inline-group,
+    #changelist,
+    #changelist-filter,
+    .dashboard .module {
+        background: rgba(255, 255, 255, 0.97) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2,
+    #changelist-filter h2 {
+        background: #142238 !important;
+        color: #ffffff !important;
+    }
+
+    #changelist-filter li.selected a {
+        color: #725c32;
+        font-weight: 700;
+    }
+
+    a:link,
+    a:visited {
+        color: #725c32;
+    }
+
+    a:hover {
+        color: #142238;
+    }
+
+    .button,
+    input[type=submit],
+    input[type=button],
+    .submit-row input,
+    a.button {
+        background: #142238 !important;
+        color: #ffffff !important;
+        border: 1px solid #142238 !important;
+        border-radius: 6px;
+    }
+
+    .button:hover,
+    input[type=submit]:hover,
+    input[type=button]:hover,
+    .submit-row input:hover,
+    a.button:hover {
+        background: #294563 !important;
+        border-color: #294563 !important;
+        color: #ffffff !important;
+    }
+
+    .button.default,
+    input[type=submit].default,
+    .submit-row input.default {
+        background: #8b7448 !important;
+        border-color: #8b7448 !important;
+    }
+
+    .button.default:hover,
+    input[type=submit].default:hover,
+    .submit-row input.default:hover {
+        background: #725c32 !important;
+        border-color: #725c32 !important;
+    }
+
+    .object-tools a {
+        background: #8b7448 !important;
+        color: #ffffff !important;
+        border-radius: 6px;
+    }
+
+    .object-tools a:hover {
+        background: #725c32 !important;
+    }
+
+    tr.selected,
+    tr.selected td {
+        background: #f3eee3 !important;
+    }
+
+    thead th {
+        background: #edf1f5;
+        color: #344054;
+    }
+
+    fieldset {
+        border-color: #dce4ed;
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 8px;
+    }
+
+    .form-row {
+        border-bottom-color: #e9edf2;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: #d6ad55 !important;
+        box-shadow: 0 0 0 2px rgba(214, 173, 85, 0.20) !important;
+        outline: none;
+    }
+
+    .help,
+    p.help,
+    form .help {
+        color: #64748b;
+    }
+
+    @media (max-width: 767px) {
+        #header {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 16px;
+        }
+
+        #site-name {
+            font-size: 18px;
+        }
+
+        #user-tools {
+            width: 100%;
+            justify-content: flex-start;
+            text-align: left;
+        }
+
+        .admin-action-buttons {
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        .admin-action-button {
+            min-height: 36px;
+            padding: 7px 10px;
+            font-size: 11px;
+        }
+
+        body {
+            background-attachment: scroll !important;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .admin-action-buttons {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .admin-action-button {
+            width: 100%;
+        }
+
+        .logout-form {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

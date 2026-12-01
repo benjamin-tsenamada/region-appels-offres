@@ -1,265 +1,2453 @@
+
 {% extends "appels_offres/base.html" %}
+
 {% block title %}Statistiques & Analyses{% endblock %}
 {% block page_title %}Statistiques & Analyses{% endblock %}
-{% block page_subtitle %}Vue d'ensemble des marchés publics — Région Atsimo Andrefana{% endblock %}
 
 {% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <style>
-    .stat-card {
-        background: #ffffff; border-radius: 16px; padding: 30px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;
-        height: 100%; display: flex; flex-direction: column;
-        font-family: 'Inter', sans-serif;
-    }
-    .stat-header { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; }
-    .stat-header-icon {
-        width: 40px; height: 40px; border-radius: 10px;
-        background: #f1f5f9; color: #0f172a;
-        display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
-    }
-    .stat-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; text-transform: uppercase; margin: 0; letter-spacing: 0.5px; }
-    .stat-subtitle { font-size: 0.8rem; color: #64748b; margin: 0; font-weight: 500; }
+.stats-page {
+    --c-ink: #243B53;
+    --c-charcoal: #243B53;
+    --c-charcoal-2: #486581;
+    --c-accent: #486581;
+    --c-accent-dark: #243B53;
+    --c-accent-soft: #EEF2F6;
+    --c-text: #243B53;
+    --c-muted: #627D98;
+    --c-faint: #829AB1;
+    --c-line: #DCE3EA;
+    --c-surface: #ffffff;
+    --c-subtle: #F4F6F8;
+    --c-good: #486581;
+    --c-good-soft: #EEF2F6;
+    --c-warn: #486581;
+    --c-warn-soft: #EEF2F6;
+    --c-bad: #486581;
+    --c-bad-soft: #EEF2F6;
+    --radius: 10px;
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    color: var(--c-text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
 
-    .legend-list { margin-top: 30px; display: flex; flex-direction: column; gap: 12px;}
-    .legend-row { display: flex; justify-content: space-between; align-items: center; }
-    .legend-name { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: #334155; }
-    .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .legend-value { font-size: 0.95rem; font-weight: 800; color: #0f172a; }
-    .legend-bar-container { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
-    .legend-bar-fill { height: 100%; border-radius: 4px; }
+.stats-page *,
+.stats-page *::before,
+.stats-page *::after {
+    box-sizing: border-box;
+}
 
-    .pagination-controls { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: auto; padding-top: 20px; }
-    .btn-pagination {
-        background: #ffffff; border: 1px solid #cbd5e1; color: #334155; 
-        padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+.stats-panel { display: none; }
+.stats-panel.active { display: block; }
+
+/* TITRES PRINCIPAUX */
+.stats-section-heading {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -.01em;
+    margin: 0 0 14px;
+    line-height: 1.35;
+    background: #243B53;
+    border-left: 5px solid #C09A5B;
+    border-radius: 10px;
+    padding: 16px 21px;
+    box-shadow: 0 3px 10px rgba(36, 59, 83, .10);
+    overflow-wrap: anywhere;
+}
+
+/* BANDEAU ANIMÉ */
+.stats-section-marquee {
+    width: 100%;
+    overflow: hidden;
+    background: #EEF2F6;
+    border: 1px solid #DCE3EA;
+    border-left: 4px solid #829AB1;
+    border-radius: 6px;
+    padding: 11px 0;
+    margin: 0 0 22px;
+}
+
+.stats-section-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    white-space: nowrap;
+    color: #486581;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    animation: stats-marquee-right 18s linear infinite;
+}
+
+@keyframes stats-marquee-right {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stats-section-marquee span {
+        animation: none;
+        padding-left: 12px;
+        white-space: normal;
     }
-    .btn-pagination:hover:not(:disabled) { background: #0f172a; color: white; border-color: #0f172a; }
-    .btn-pagination:disabled { opacity: 0.5; cursor: not-allowed; }
-    .page-info { font-size: 0.85rem; font-weight: 700; color: #64748b; }
+
+    .stats-progress-fill,
+    .stats-nightingale-sector,
+    .stats-pagination button {
+        transition: none !important;
+    }
+}
+
+/* CARTES KPI */
+.stats-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.stats-kpi {
+    padding: 22px 24px;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #DCE3EA;
+    border-top: 3px solid #486581;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(36, 59, 83, .055);
+    transition: box-shadow .2s ease, border-color .2s ease;
+}
+
+/* ICÔNES DES INDICATEURS */
+.stats-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #596273;
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 40px;
+}
+
+.stats-kpi-icon {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 38px;
+    border-radius: 6px;
+    background: #EEF2F6;
+    color: #243B53;
+}
+
+.stats-kpi-icon svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.stats-kpi-value {
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: #243B53;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+}
+
+.stats-kpi-note {
+    font-size: 11.5px;
+    color: #7b8492;
+    margin-top: 8px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* BLOCS */
+.stats-box {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    padding: 24px;
+    min-width: 0;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(36, 59, 83, .035);
+}
+
+.stats-box-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--c-ink);
+    margin: 0 0 2px;
+    overflow-wrap: anywhere;
+}
+
+.stats-box-subtitle {
+    color: var(--c-muted);
+    font-size: 12px;
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+}
+
+#panel-geography .stats-box-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#panel-geography .stats-box-subtitle {
+    font-size: 14px;
+}
+
+/* DISPOSITIONS */
+.stats-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    align-items: stretch;
+}
+
+.stats-layout > .stats-box {
+    min-width: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.stats-analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    align-items: start;
+}
+
+.stats-analysis-card {
+    min-width: 0;
+    margin-bottom: 20px;
+    padding: 22px;
+}
+
+.stats-analysis-card .stats-chart-container.large {
+    height: 350px;
+}
+
+.stats-two-column-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    align-items: stretch;
+}
+
+.stats-two-column-grid > .stats-box {
+    min-width: 0;
+    margin-bottom: 20px;
+}
+
+/* VUE GÉNÉRALE */
+.stats-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
+.stats-overview-grid > .stats-box {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.stats-overview-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #243B53;
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #DCE3EA;
+}
+
+.stats-overview-section-title i {
+    color: #C09A5B;
+}
+
+.stats-overview-grid .stats-chart-container {
+    height: 230px;
+}
+
+.stats-overview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.stats-overview-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #E8EDF2;
+    font-size: 12.5px;
+}
+
+.stats-overview-list-item:last-child {
+    border-bottom: 0;
+}
+
+.stats-overview-list-item span {
+    color: #486581;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stats-overview-list-item strong {
+    color: #243B53;
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.stats-overview-table .stats-table {
+    font-size: 12px;
+}
+
+.stats-overview-table .stats-table th,
+.stats-overview-table .stats-table td {
+    padding: 8px 9px;
+}
+
+.stats-overview-footnote {
+    color: #829AB1;
+    font-size: 11px;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+/* NIGHTINGALE */
+.stats-nightingale {
+    width: 100%;
+    min-width: 0;
+    position: relative;
+}
+
+.stats-nightingale-visual {
+    position: relative;
+    width: 100%;
+    height: 270px;
+    overflow: visible;
+}
+
+.stats-nightingale-visual svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.stats-nightingale-sector {
+    cursor: pointer;
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    transition: opacity .15s ease, filter .15s ease;
+}
+
+.stats-nightingale-sector:hover,
+.stats-nightingale-sector:focus {
+    opacity: .82;
+    filter: brightness(1.04);
+    outline: none;
+}
+
+.stats-nightingale-sector:focus-visible {
+    stroke: #243B53;
+    stroke-width: 4;
+}
+
+.stats-nightingale-tooltip {
+    position: absolute;
+    z-index: 9999;
+    display: none;
+    max-width: 220px;
+    padding: 8px 10px;
+    border-radius: 5px;
+    background: #243B53;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 1.45;
+    pointer-events: none;
+    box-shadow: 0 3px 12px rgba(36, 59, 83, .18);
+    overflow-wrap: anywhere;
+}
+
+.stats-nightingale-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px 16px;
+    margin: 4px 0 0;
+    padding: 10px 2px 0;
+    border-top: 1px solid var(--c-line);
+}
+
+.stats-nightingale-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: var(--c-text);
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.stats-nightingale-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    flex: 0 0 9px;
+}
+
+.stats-nightingale-legend-item strong {
+    color: var(--c-ink);
+    font-weight: 600;
+    margin-left: 2px;
+    white-space: nowrap;
+}
+
+.stats-nightingale-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 210px;
+    color: var(--c-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+/* GRAPHIQUES */
+.stats-chart-container {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+.stats-chart-container.large { height: 380px; }
+.stats-chart-container.overview-sector-chart { height: 290px; }
+
+/* GRAPHIQUE ET LÉGENDE */
+.stats-overview-split {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.stats-overview-split .overview-sector-chart {
+    width: 100%;
+    flex: 0 0 auto;
+}
+
+.stats-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    align-items: start;
+}
+
+.stats-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--c-line);
+}
+
+.stats-legend-row:last-child { border-bottom: 0; }
+
+.stats-legend-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--c-text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stats-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background: var(--c-faint);
+}
+
+.stats-legend-value {
+    font-weight: 600;
+    color: var(--c-ink);
+    white-space: nowrap;
+}
+
+.stats-legend-value small {
+    font-weight: 400;
+    color: var(--c-muted);
+    margin-left: 6px;
+}
+
+/* COUVERTURE */
+.stats-coverage {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.stats-coverage-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.stats-coverage-group + .stats-coverage-group {
+    border-top: 1px solid var(--c-line);
+    padding-top: 20px;
+}
+
+.stats-coverage-group-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--c-ink);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 1px;
+}
+
+.stats-coverage-group-title i {
+    color: var(--c-accent);
+    font-size: 14px;
+}
+
+.stats-coverage-item { min-width: 0; }
+
+.stats-coverage-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.stats-coverage-head span { color: var(--c-muted); }
+
+.stats-coverage-head strong {
+    color: var(--c-ink);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stats-coverage-percent {
+    font-size: 11px;
+    color: var(--c-accent);
+    font-weight: 600;
+    margin-left: 5px;
+}
+
+.stats-coverage-plain {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    padding-top: 12px;
+    border-top: 1px solid var(--c-line);
+}
+
+.stats-coverage-plain span { color: var(--c-muted); }
+.stats-coverage-plain strong { color: var(--c-ink); font-weight: 600; }
+
+.stats-coverage-description {
+    font-size: 11.5px;
+    color: var(--c-muted);
+    line-height: 1.5;
+    margin-top: -9px;
+}
+
+/* TABLEAUX */
+.stats-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.stats-table th {
+    color: var(--c-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 7px 12px;
+    background: var(--c-subtle);
+    border-bottom: 1px solid var(--c-line);
+    white-space: nowrap;
+}
+
+.stats-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--c-line);
+    color: var(--c-text);
+    vertical-align: middle;
+}
+
+.stats-table tbody tr:last-child td { border-bottom: 0; }
+.stats-table tbody tr:hover td { background: #F4F6F8; }
+.stats-table strong { color: var(--c-ink); font-weight: 600; }
+.stats-table .num,
+.stats-table th.num { text-align: right; }
+
+.stats-progress {
+    width: 100%;
+    height: 7px;
+    background: #E8EDF2;
+    border-radius: 4px;
+    overflow: hidden;
+    min-width: 80px;
+}
+
+.stats-progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--c-charcoal);
+    width: 0;
+    transition: width .35s ease;
+}
+
+.stats-progress-fill.accent { background: var(--c-accent); }
+.stats-progress-fill.good { background: var(--c-good); }
+.stats-progress-fill.medium { background: #d99a1e; }
+.stats-progress-fill.low { background: var(--c-bad); }
+
+/* PAGINATION */
+.stats-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--c-line);
+}
+
+.stats-pagination button {
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-text);
+    border-radius: 4px;
+    padding: 7px 14px;
+    font: 500 12px/1 'IBM Plex Sans', sans-serif;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+
+.stats-pagination button:hover:not(:disabled) {
+    border-color: var(--c-accent);
+    color: var(--c-accent-dark);
+}
+
+.stats-pagination button:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 2px;
+}
+
+.stats-pagination button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.stats-page-info { font-size: 12px; color: var(--c-muted); }
+
+/* AUTRES ÉLÉMENTS */
+.stats-empty {
+    text-align: center;
+    padding: 32px 15px !important;
+    color: var(--c-faint) !important;
+    font-size: 13px;
+}
+
+.stats-note {
+    padding: 12px 16px;
+    background: var(--c-accent-soft);
+    border-left: 3px solid var(--c-accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    color: #3E5872;
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    max-width: 90ch;
+}
+
+.stats-badge {
+    display: inline-block;
+    min-width: 52px;
+    text-align: center;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: #EEF2F6;
+    color: #243B53;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stats-badge.good,
+.stats-badge.warning {
+    background: #EEF2F6;
+    color: #243B53;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .stats-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .stats-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-overview-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .stats-kpis { grid-template-columns: 1fr; }
+    .stats-kpi { padding: 16px; }
+    .stats-kpi-value { font-size: 26px; }
+    .stats-box { padding: 17px; }
+    .stats-analysis-card { padding: 17px; }
+    .stats-legend { grid-template-columns: 1fr; }
+    .stats-chart-container { height: 260px; }
+    .stats-chart-container.large { height: 300px; }
+    .stats-table { min-width: 480px; }
+    .stats-section-heading {
+        font-size: 20px;
+        padding: 13px 15px;
+    }
+    .stats-section-marquee { margin-bottom: 18px; }
+    .stats-section-marquee span { font-size: 13px; }
+    .stats-nightingale-visual { height: 205px; }
+    .stats-overview-grid .stats-chart-container {
+        height: 220px;
+    }
+}
+
+@media (max-width: 380px) {
+    .stats-pagination {
+        flex-wrap: wrap;
+    }
+
+    .stats-page-info {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+}
 </style>
 
-<div class="container-fluid px-0">
-    <div class="row g-4">
-        <!-- Graphique Secteurs -->
-        <div class="col-lg-5">
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-header-icon"><i class="fa-solid fa-chart-pie"></i></div>
-                    <div>
-                        <h5 class="stat-title">Répartition par secteur</h5>
-                        <p class="stat-subtitle">Nature des marchés publics publiés</p>
-                    </div>
+<div class="stats-page">
+
+    <!-- 1. VUE GÉNÉRALE -->
+    <section class="stats-panel active" id="panel-overview" role="tabpanel">
+
+        <!-- INDICATEURS PRINCIPAUX -->
+        <div class="stats-kpis">
+
+            <div class="stats-kpi">
+                <div class="stats-kpi-label">
+                    <span class="stats-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6"/>
+                            <path d="M8 13h8"/>
+                            <path d="M8 17h8"/>
+                            <path d="M8 9h2"/>
+                        </svg>
+                    </span>
+                    Total des appels d'offres
                 </div>
-                
-                <div style="position: relative; height: 250px; width: 100%;">
-                    <canvas id="chartSecteurs"></canvas>
-                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none;">
-                        <div style="font-size: 2.2rem; font-weight: 900; color: #0f172a; line-height: 1;">{{ total_ao }}</div>
-                        <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">TOTAL AO</div>
-                    </div>
+                <div class="stats-kpi-value">{{ total_ao|default:0 }}</div>
+                <div class="stats-kpi-note">Enregistrements dans la base</div>
+            </div>
+
+            <div class="stats-kpi">
+                <div class="stats-kpi-label">
+                    <span class="stats-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <path d="m9 14 2 2 4-4"/>
+                        </svg>
+                    </span>
+                    Appels d'offres actifs
+                </div>
+                <div class="stats-kpi-value">{{ total_actifs|default:0 }}</div>
+                <div class="stats-kpi-note">Hors marchés attribués et infructueux</div>
+            </div>
+
+            <div class="stats-kpi">
+                <div class="stats-kpi-label">
+                    <span class="stats-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                            <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/>
+                            <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>
+                        </svg>
+                    </span>
+                    Source ARMP
+                </div>
+                <div class="stats-kpi-value">{{ total_aramp|default:0 }}</div>
+                <div class="stats-kpi-note">Enregistrements identifiés comme ARMP</div>
+            </div>
+
+            <div class="stats-kpi">
+                <div class="stats-kpi-label">
+                    <span class="stats-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 3a7 7 0 0 0-4 12.75V19h8v-3.25A7 7 0 0 0 12 3z"/>
+                            <path d="M9 22h6"/>
+                            <path d="M9 19h6"/>
+                            <path d="M9 10a3 3 0 0 1 3-3"/>
+                            <path d="m16.5 5.5 1-1"/>
+                        </svg>
+                    </span>
+                    Confiance moyenne IA
+                </div>
+                <div class="stats-kpi-value">
+                    {% if confiance_moyenne != None %}{{ confiance_moyenne }}%{% else %}—{% endif %}
+                </div>
+                <div class="stats-kpi-note">Confiance des prédictions, pas leur exactitude</div>
+            </div>
+
+        </div>
+
+        <!-- SYNTHÈSE DES CINQ AXES -->
+        <div class="stats-overview-grid">
+
+            <!-- 1. RÉPARTITION PAR SECTEUR -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                    Répartition par secteur
                 </div>
 
-                <div class="legend-list">
-                    {% for s in repartition_secteur %}
-                    <div>
-                        <div class="legend-row">
-                            <div class="legend-name">
-                                <span class="legend-dot" style="background: {% cycle '#0f172a' '#ec4899' '#14b8a6' '#f59e0b' %};"></span>
-                                {{ s.nom }}
-                            </div>
-                            <div class="legend-value">{{ s.pourcentage }}%</div>
-                        </div>
-                        <div class="legend-bar-container">
-                            <div class="legend-bar-fill" style="width: {{ s.pourcentage }}%; background: {% cycle '#0f172a' '#ec4899' '#14b8a6' '#f59e0b' %};"></div>
-                        </div>
+                <div class="stats-box-subtitle">
+                    Distribution des appels d'offres classés
+                </div>
+
+                <div class="stats-overview-split">
+
+                    <div class="stats-chart-container overview-sector-chart">
+                        <canvas id="overviewSectorChart" role="img"
+                                aria-label="Répartition des appels d'offres par secteur"></canvas>
                     </div>
+
+                    <div class="stats-legend">
+                        {% for secteur in repartition_secteur %}
+                        <div class="stats-legend-row">
+                            <span class="stats-legend-name">
+                                <span class="stats-legend-dot"
+                                      data-sector="{{ secteur.nom }}"
+                                      aria-hidden="true"></span>
+                                {{ secteur.nom }}
+                            </span>
+                            <span class="stats-legend-value">
+                                {{ secteur.nombre }}
+                                <small>{{ secteur.pourcentage }}%</small>
+                            </span>
+                        </div>
+                        {% empty %}
+                        <div class="stats-empty">Aucune donnée disponible.</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+
+                <div class="stats-overview-footnote">
+                    Voir « Répartition des marchés » pour l'analyse détaillée.
+                </div>
+            </div>
+
+            <!-- 2. MODES DE PASSATION -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-file-signature" aria-hidden="true"></i>
+                    Modes de passation
+                </div>
+
+                <div class="stats-box-subtitle">
+                    Principaux modes enregistrés dans la base
+                </div>
+
+                <div class="stats-overview-list">
+                    {% for mode in repartition_modes %}
+                    <div class="stats-overview-list-item">
+                        <span>
+                            {{ mode.nom }}
+                            {% if mode.code %}
+                            <small>({{ mode.code }})</small>
+                            {% endif %}
+                        </span>
+                        <strong>{{ mode.total }}</strong>
+                    </div>
+                    {% empty %}
+                    <div class="stats-empty">Aucun mode renseigné.</div>
                     {% endfor %}
                 </div>
+
+                <div class="stats-overview-footnote">
+                    Voir « Répartition des marchés » pour le diagramme détaillé.
+                </div>
             </div>
-        </div>
-        
-        <!-- Graphique Régions -->
-        <div class="col-lg-7">
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-header-icon"><i class="fa-solid fa-location-dot"></i></div>
-                    <div>
-                        <h5 class="stat-title">Toutes les régions</h5>
-                        <p class="stat-subtitle">Localisation des marchés par nombre d'appels d'offres (AO)</p>
+
+            <!-- 3. COUVERTURE GÉOGRAPHIQUE -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                    Couverture géographique
+                </div>
+
+                <div class="stats-box-subtitle">
+                    Présence des appels d'offres dans les régions renseignées
+                </div>
+
+                <div class="stats-coverage">
+
+                    <div class="stats-coverage-item">
+                        <div class="stats-coverage-head">
+                            <span>Appels avec région renseignée</span>
+                            <strong>
+                                {{ total_avec_region|default:0 }}
+                                <span class="stats-coverage-percent js-ratio-text"
+                                      data-part="{{ total_avec_region|default:0 }}"
+                                      data-total="{{ total_ao|default:0 }}"></span>
+                            </strong>
+                        </div>
+                        <div class="stats-progress">
+                            <div class="stats-progress-fill accent js-ratio"
+                                 data-part="{{ total_avec_region|default:0 }}"
+                                 data-total="{{ total_ao|default:0 }}"></div>
+                        </div>
                     </div>
+
+                    <div class="stats-coverage-plain">
+                        <span>Régions distinctes enregistrées</span>
+                        <strong>{{ all_regions|length }}</strong>
+                    </div>
+
                 </div>
-                
-                <div style="flex-grow: 1; min-height: 350px; position: relative;">
-                    <canvas id="chartRegions"></canvas>
+
+                <div class="stats-overview-list" style="margin-top:14px;">
+                    {% for region in all_regions|slice:":5" %}
+                    <div class="stats-overview-list-item">
+                        <span>{{ region.nom }}</span>
+                        <strong>{{ region.nb }}</strong>
+                    </div>
+                    {% empty %}
+                    <div class="stats-empty">Aucune région disponible.</div>
+                    {% endfor %}
                 </div>
-                
-                <div class="pagination-controls">
-                    <button id="btnPrev" class="btn-pagination" onclick="changePage(-1)"><i class="fa-solid fa-chevron-left me-1"></i> Précédent</button>
-                    <span id="pageInfo" class="page-info">Page 1</span>
-                    <button id="btnNext" class="btn-pagination" onclick="changePage(1)">Suivant <i class="fa-solid fa-chevron-right ms-1"></i></button>
+
+                <div class="stats-overview-footnote">
+                    Les cinq premières régions sont affichées. Voir « Analyse géographique » pour le classement complet.
                 </div>
             </div>
+
+            <!-- 4. ÉVOLUTION TEMPORELLE -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-chart-line" aria-hidden="true"></i>
+                    Évolution temporelle
+                </div>
+
+                <div class="stats-box-subtitle">
+                    Synthèse annuelle des publications par secteur
+                </div>
+
+                <div class="stats-table-wrapper stats-overview-table">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Année</th>
+                                <th class="num">Publications</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in tableau_annuel_par_secteur %}
+                            <tr>
+                                <td><strong>{{ ligne.annee }}</strong></td>
+                                <td class="num"><strong>{{ ligne.total_general }}</strong></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="stats-empty">
+                                    Aucune donnée temporelle disponible.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="stats-overview-footnote">
+                    Voir « Évolution temporelle » pour les graphiques mensuels et annuels par secteur.
+                </div>
+            </div>
+
+            <!-- 5. QUALITÉ DES DONNÉES -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                    Qualité et complétude des données
+                </div>
+
+                <div class="stats-box-subtitle">
+                    Aperçu du renseignement des principaux champs
+                </div>
+
+                <div class="stats-table-wrapper stats-overview-table">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Champ</th>
+                                <th class="num">Complétude</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for champ in qualite_donnees|slice:":5" %}
+                            <tr>
+                                <td><strong>{{ champ.nom }}</strong></td>
+                                <td class="num">
+                                    <strong>{{ champ.pourcentage }}%</strong>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="stats-empty">
+                                    Aucune donnée disponible.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="stats-overview-footnote">
+                    Aperçu des cinq premiers champs. Voir « Qualité des données » pour l'analyse complète.
+                </div>
+            </div>
+
+            <!-- ÉTAT DE LA CLASSIFICATION IA -->
+            <div class="stats-box">
+
+                <div class="stats-overview-section-title">
+                    <i class="fas fa-brain" aria-hidden="true"></i>
+                    État de la classification IA
+                </div>
+
+                <div class="stats-box-subtitle">
+                    Répartition des appels selon leur état de classification
+                </div>
+
+                <div class="stats-coverage">
+
+                    <div class="stats-coverage-item">
+                        <div class="stats-coverage-head">
+                            <span>Appels classés</span>
+                            <strong>
+                                {{ total_classes|default:0 }}
+                                <span class="stats-coverage-percent js-ratio-text"
+                                      data-part="{{ total_classes|default:0 }}"
+                                      data-total="{{ total_ao|default:0 }}"></span>
+                            </strong>
+                        </div>
+                        <div class="stats-progress">
+                            <div class="stats-progress-fill accent js-ratio"
+                                 data-part="{{ total_classes|default:0 }}"
+                                 data-total="{{ total_ao|default:0 }}"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-coverage-item">
+                        <div class="stats-coverage-head">
+                            <span>Appels non classés</span>
+                            <strong>
+                                {{ total_non_classes|default:0 }}
+                                <span class="stats-coverage-percent js-ratio-text"
+                                      data-part="{{ total_non_classes|default:0 }}"
+                                      data-total="{{ total_ao|default:0 }}"></span>
+                            </strong>
+                        </div>
+                        <div class="stats-progress">
+                            <div class="stats-progress-fill js-ratio"
+                                 data-part="{{ total_non_classes|default:0 }}"
+                                 data-total="{{ total_ao|default:0 }}"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="stats-overview-footnote">
+                    Le taux de classification ne représente pas le taux d'exactitude du modèle.
+                    La performance du modèle est évaluée dans « Performance IA ».
+                </div>
+            </div>
+
         </div>
-    </div>
+
+        <div class="stats-note" style="margin-top:18px;">
+            Cette vue présente les principaux indicateurs de chaque axe statistique.
+            Les rubriques spécialisées conservent les graphiques, tableaux et analyses détaillés.
+        </div>
+
+    </section>
+
+
+    <!-- 2. RÉPARTITION DES MARCHÉS -->
+    <section class="stats-panel" id="panel-classification" role="tabpanel">
+
+        <h2 class="stats-section-heading">Répartition des marchés</h2>
+
+        <div class="stats-section-marquee">
+            <span>Analyse de la répartition des appels d'offres par secteur d'activité et par mode de passation.</span>
+        </div>
+
+        <div class="stats-analysis-grid">
+
+            <article class="stats-box stats-analysis-card">
+
+                <div class="stats-box-title">1. Analyse par secteur d'activité</div>
+                <div class="stats-box-subtitle">Répartition des appels d'offres selon leur classification sectorielle</div>
+
+                <div class="stats-chart-container large">
+                    <canvas id="sectorDetailChart" role="img"
+                            aria-label="Distribution détaillée des secteurs"></canvas>
+                </div>
+
+                <div class="stats-box-title" style="margin-top:18px;">Détail des secteurs</div>
+                <div class="stats-box-subtitle">Effectifs et pourcentages calculés</div>
+
+                <div class="stats-table-wrapper">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Secteur</th>
+                                <th class="num">Nombre</th>
+                                <th class="num">Part</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for secteur in repartition_secteur %}
+                            <tr>
+                                <td>
+                                    <span class="stats-legend-name">
+                                        <span class="stats-legend-dot" data-sector="{{ secteur.nom }}" aria-hidden="true"></span>
+                                        <strong>{{ secteur.nom }}</strong>
+                                    </span>
+                                </td>
+                                <td class="num">{{ secteur.nombre }}</td>
+                                <td class="num">{{ secteur.pourcentage }}%</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="stats-empty">Aucune donnée disponible.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="stats-note">
+                    Les proportions sont calculées à partir des appels d'offres classés par secteur.
+                    Elles décrivent la répartition enregistrée dans la base et ne mesurent pas la performance du modèle IA.
+                </div>
+            </article>
+
+            <article class="stats-box stats-analysis-card">
+
+                <div class="stats-box-title">2. Analyse des modes de passation</div>
+                <div class="stats-box-subtitle">Répartition selon les codes de mode de passation enregistrés</div>
+
+                <div class="stats-nightingale" id="modesChartWrap"
+                     role="group" aria-label="Demi-diagramme de Nightingale présentant les modes de passation">
+                    <div class="stats-nightingale-visual" id="modesNightingaleVisual">
+                        <div class="stats-nightingale-empty">Chargement de la distribution…</div>
+                    </div>
+                    <div class="stats-nightingale-tooltip" id="modesNightingaleTooltip"
+                         role="status" aria-live="polite"></div>
+                    <div class="stats-nightingale-legend" id="modesNightingaleLegend"
+                         aria-label="Légende des modes de passation"></div>
+                </div>
+
+                <div class="stats-box-title" style="margin-top:18px;">Détail des modes</div>
+                <div class="stats-box-subtitle">Valeurs présentes dans la base</div>
+
+                <div class="stats-table-wrapper">
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Mode</th>
+                                <th>Code</th>
+                                <th class="num">Nombre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mode in repartition_modes %}
+                            <tr>
+                                <td><strong>{{ mode.nom }}</strong></td>
+                                <td>{{ mode.code|default:"—" }}</td>
+                                <td class="num">{{ mode.total }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="stats-empty">Aucun mode renseigné.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="stats-note">
+                    Cette analyse repose sur le champ « mode de passation » et reste distincte de la répartition par type de procédure.
+                    Les valeurs non renseignées sont conservées dans les résultats.
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- 3. ANALYSE GÉOGRAPHIQUE -->
+    <section class="stats-panel" id="panel-geography" role="tabpanel">
+
+        <h2 class="stats-section-heading">Analyse géographique</h2>
+
+        <div class="stats-section-marquee">
+            <span>Répartition des appels d'offres selon les régions renseignées dans la base.</span>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-box-title">Nombre d'appels d'offres par région</div>
+            <div class="stats-box-subtitle">
+                Classement par volume enregistré, de la région la plus représentée à la moins représentée
+            </div>
+
+            <div class="stats-chart-container" id="regionsChartContainer">
+                <canvas id="regionsChart" role="img"
+                        aria-label="Nombre d'appels d'offres par région"></canvas>
+            </div>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-box-title">Détail de la répartition régionale</div>
+            <div class="stats-box-subtitle">Liste des valeurs enregistrées</div>
+
+            <div class="stats-table-wrapper">
+                <table class="stats-table" id="regionsTable">
+                    <thead>
+                        <tr>
+                            <th>Région</th>
+                            <th class="num">Appels</th>
+                            <th class="num">Part</th>
+                            <th style="width:25%;">Répartition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for region in all_regions %}
+                        <tr data-row>
+                            <td><strong>{{ region.nom }}</strong></td>
+                            <td class="num">{{ region.nb }}</td>
+                            <td class="num">{{ region.pourcentage }}%</td>
+                            <td>
+                                <div class="stats-progress">
+                                    <div class="stats-progress-fill accent"
+                                         style="width:{{ region.pourcentage|stringformat:'f' }}%;"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="stats-empty">
+                                Aucune donnée géographique disponible.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="stats-pagination">
+                <button id="regionPrev" type="button">Précédent</button>
+                <span id="regionPageInfo" class="stats-page-info" aria-live="polite"></span>
+                <button id="regionNext" type="button">Suivant</button>
+            </div>
+        </div>
+
+        <div class="stats-note">
+            Les libellés de régions sont affichés tels qu'ils sont enregistrés.
+            Des variantes d'écriture peuvent donc apparaître séparément : leur harmonisation nécessite une validation préalable.
+        </div>
+
+    </section>
+
+
+    <!-- 4. ÉVOLUTION TEMPORELLE -->
+    <section class="stats-panel" id="panel-evolution" role="tabpanel">
+
+        <h2 class="stats-section-heading">Évolution temporelle</h2>
+
+        <div class="stats-section-marquee">
+            <span>Analyse des publications selon leurs dates de publication et leur répartition par secteur d'activité.</span>
+        </div>
+
+        <div class="stats-two-column-grid">
+
+            <div class="stats-box">
+
+                <div class="stats-box-title">Évolution mensuelle des publications par secteur</div>
+                <div class="stats-box-subtitle">
+                    Comparaison mensuelle des appels d'offres Travaux, Fournitures, Services et Prestations intellectuelles
+                </div>
+
+                <div class="stats-chart-container large">
+                    <canvas id="monthlyChart" role="img"
+                            aria-label="Évolution mensuelle des publications pour les quatre secteurs"></canvas>
+                </div>
+
+            </div>
+
+            <div class="stats-box">
+
+                <div class="stats-box-title">Évolution annuelle par secteur</div>
+                <div class="stats-box-subtitle">
+                    Comparaison du nombre d'appels d'offres publiés chaque année dans les quatre secteurs
+                </div>
+
+                <div class="stats-chart-container large">
+                    <canvas id="yearlyChart" role="img"
+                            aria-label="Comparaison annuelle des publications par secteur"></canvas>
+                </div>
+
+                <div class="stats-box-title" style="margin-top:24px;">
+                    Tableau comparatif annuel par secteur
+                </div>
+                <div class="stats-box-subtitle">
+                    Effectifs annuels détaillés et total des publications par année
+                </div>
+
+                <div class="stats-table-wrapper">
+                    <table class="stats-table" id="annualSectorTable">
+                        <thead>
+                            <tr>
+                                <th>Année</th>
+                                {% for secteur in secteurs_temps %}
+                                <th class="num">{{ secteur }}</th>
+                                {% endfor %}
+                                <th class="num">Total général</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for ligne in tableau_annuel_par_secteur %}
+                            <tr>
+                                <td><strong>{{ ligne.annee }}</strong></td>
+                                {% for valeur in ligne.valeurs %}
+                                <td class="num">{{ valeur.total }}</td>
+                                {% endfor %}
+                                <td class="num"><strong>{{ ligne.total_general }}</strong></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="{{ secteurs_temps|length|add:2 }}" class="stats-empty">
+                                    Aucune donnée temporelle disponible.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="stats-note">
+            Les graphiques utilisent la date de publication enregistrée pour chaque appel d'offres.
+            Les évolutions sectorielles ne prennent en compte que les appels d'offres disposant d'une date de publication
+            et d'un secteur attribué. Les variations observées doivent être interprétées en tenant compte de la période
+            couverte par les données.
+        </div>
+
+    </section>
+
+
+    <!-- 5. QUALITÉ DES DONNÉES -->
+    <section class="stats-panel" id="panel-quality" role="tabpanel">
+
+        <h2 class="stats-section-heading">Qualité et complétude des données</h2>
+
+        <div class="stats-section-marquee">
+            <span>Évaluation du renseignement des principaux champs des appels d'offres.</span>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-box-title">Détail de la qualité des données</div>
+            <div class="stats-box-subtitle">Informations renseignées et manquantes</div>
+
+            <div class="stats-table-wrapper">
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Champ analysé</th>
+                            <th class="num">Renseignés</th>
+                            <th class="num">Manquants</th>
+                            <th style="width:22%;">Complétude</th>
+                            <th class="num">Taux</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for champ in qualite_donnees %}
+                        <tr>
+                            <td><strong>{{ champ.nom }}</strong></td>
+                            <td class="num">{{ champ.renseignes }}</td>
+                            <td class="num">{{ champ.manquants }}</td>
+                            <td>
+                                <div class="stats-progress">
+                                    <div class="stats-progress-fill accent"
+                                         style="width:{{ champ.pourcentage|stringformat:'f' }}%;"></div>
+                                </div>
+                            </td>
+                            <td class="num"><strong>{{ champ.pourcentage }}%</strong></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="stats-empty">
+                                Aucune donnée de qualité disponible.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stats-note">
+            Le taux de complétude correspond à la proportion d'enregistrements pour lesquels le champ est renseigné.
+            Un champ incomplet n'implique pas nécessairement que l'appel d'offres soit invalide.
+        </div>
+
+    </section>
+
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- DONNÉES DJANGO TRANSMISES AU JAVASCRIPT -->
+
+{{ repartition_secteur|json_script:"stats-secteurs-data" }}
+{{ all_regions|json_script:"stats-regions-data" }}
+{{ publications_par_mois|json_script:"stats-mois-data" }}
+{{ publications_par_annee|json_script:"stats-annees-data" }}
+{{ repartition_modes|json_script:"stats-modes-data" }}
+
+{{ secteurs_temps|json_script:"stats-secteurs-temps-data" }}
+{{ publications_mensuelles_par_secteur|json_script:"stats-mois-secteurs-data" }}
+{{ publications_annuelles_par_secteur|json_script:"stats-annees-secteurs-data" }}
+
 
 <script>
-    // ==========================================
-    // 1. GRAPHIQUE SECTEURS (Multi-Ring Gauge - Version Finale)
-    // ==========================================
-    const labelsSecteur = [{% for s in repartition_secteur %}'{{ s.nom }}',{% endfor %}];
-    const dataSecteur = [{% for s in repartition_secteur %}{{ s.nombre }},{% endfor %}];
-    const pourcentages = [{% for s in repartition_secteur %}{{ s.pourcentage }},{% endfor %}];
-    
-    // Loko mifanaraka amin'ny anao
-    const colors = ['#0f172a', '#ec4899', '#14b8a6', '#f59e0b'];
+document.addEventListener("DOMContentLoaded", function () {
 
-    // Création des datasets (un pour chaque secteur)
-    const datasetsSecteur = [];
-    
-    // Isaky ny secteur dia mamorona "anneau" misy azy manokana
-    for (let i = 0; i < dataSecteur.length; i++) {
-        // Ny halavan'ny cercle dia mifanaraka amin'ny pourcentage (0 hatramin'ny 100)
-        const valeur = pourcentages[i];
-        const reste = 100 - valeur;
-        
-        datasetsSecteur.push({
-            data: [valeur, reste],
-            backgroundColor: [colors[i], '#f1f5f9'], // Ny couleur no mameno, ny gris no tsy feno
-            borderWidth: 0,
-            hoverOffset: 0,
-            weight: 1,
-            // Ny radius dia mihena isaky ny cercle (mba tsy hitovy daholo)
-            radius: `${100 - (i * 12)}%`,
-            label: labelsSecteur[i]
-        });
+    // ------------------------------------------------
+    // 1. DONNÉES ET OUTILS
+    // ------------------------------------------------
+
+    function readJSON(id) {
+        const element = document.getElementById(id);
+
+        if (!element) return [];
+
+        try {
+            const data = JSON.parse(element.textContent);
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            console.error("Erreur de lecture des données :", id, error);
+            return [];
+        }
     }
 
-    new Chart(document.getElementById('chartSecteurs').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-            labels: labelsSecteur,
-            datasets: datasetsSecteur
-        },
-        options: { 
-            cutout: '40%',
-            responsive: true, 
-            maintainAspectRatio: false,
-            plugins: { 
-                legend: { display: false },
-                tooltip: { 
-                    backgroundColor: '#0f172a', 
-                    padding: 12,
-                    titleFont: { family: 'Inter', size: 14, weight: 'bold' },
-                    bodyFont: { family: 'Inter', size: 13 },
-                    callbacks: {
-                        title: function(context) {
-                            // Ny anaran'ny secteur no aseho
-                            return context[0].dataset.label;
-                        },
-                        label: function(context) {
-                            // Raha ny gris no tondroina dia aza aseho
-                            if (context.dataIndex === 1) return null;
-                            return ` ${context.raw}%`;
+    const secteurs = readJSON("stats-secteurs-data");
+    const regions = readJSON("stats-regions-data");
+    const modes = readJSON("stats-modes-data");
+
+    const secteursTempsDB = readJSON("stats-secteurs-temps-data");
+    const moisSecteurs = readJSON("stats-mois-secteurs-data");
+    const anneesSecteurs = readJSON("stats-annees-secteurs-data");
+
+    const COLORS = {
+        charcoal: "#243B53",
+        blue: "#486581",
+        blueDark: "#243B53",
+        blueSoft: "rgba(72, 101, 129, 0.14)",
+        grid: "#DCE3EA",
+        text: "#627D98",
+        gold: "#C09A5B"
+    };
+
+    const SECTEURS_CANONIQUES = [
+        "Travaux",
+        "Fournitures",
+        "Services",
+        "Prestations intellectuelles"
+    ];
+
+    const paletteSecteurs = {
+        "Travaux": "#243B53",
+        "Fournitures": "#829AB1",
+        "Services": "#486581",
+        "Prestations intellectuelles": "#C09A5B"
+    };
+
+    const paletteGenerale = [
+        "#243B53",
+        "#486581",
+        "#829AB1",
+        "#C09A5B",
+        "#627D98",
+        "#9FB3C8",
+        "#D0B58A",
+        "#BCCCDC"
+    ];
+
+    const paletteModes = [
+        "#3E5872",
+        "#7892AA",
+        "#C09A5B",
+        "#9AAABD",
+        "#526B85",
+        "#D6C29A",
+        "#B8C5D1",
+        "#6F879D"
+    ];
+
+    function secteurColor(nom, index) {
+        return paletteSecteurs[nom] ||
+            paletteGenerale[index % paletteGenerale.length];
+    }
+
+    // ------------------------------------------------
+    // 2. CONFIGURATION CHART.JS
+    // ------------------------------------------------
+
+    if (typeof Chart !== "undefined") {
+        Chart.defaults.font.family =
+            "'IBM Plex Sans', 'Segoe UI', sans-serif";
+
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = COLORS.text;
+        Chart.defaults.plugins.tooltip.backgroundColor = COLORS.charcoal;
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 4;
+        Chart.defaults.plugins.tooltip.titleFont = { weight: "600" };
+    } else {
+        console.warn(
+            "Chart.js n'est pas disponible. Les graphiques ne pourront pas être affichés."
+        );
+    }
+
+    const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false
+    };
+
+    const charts = {};
+
+    function createChart(id, config) {
+        const canvas = document.getElementById(id);
+
+        if (!canvas || typeof Chart === "undefined") {
+            return null;
+        }
+
+        if (charts[id]) {
+            charts[id].destroy();
+            delete charts[id];
+        }
+
+        try {
+            charts[id] = new Chart(canvas, config);
+            return charts[id];
+        } catch (error) {
+            console.error("Impossible de créer le graphique :", id, error);
+            return null;
+        }
+    }
+
+    function percentTooltip(context) {
+        const values = context.dataset.data || [];
+        const total = values.reduce(
+            (a, b) => a + (Number(b) || 0),
+            0
+        );
+
+        const value = Number(context.raw) || 0;
+
+        const percentage = total
+            ? (value / total * 100).toFixed(1)
+            : "0.0";
+
+        return ` ${context.label} : ${value} (${percentage}%)`;
+    }
+
+    // ------------------------------------------------
+    // 3. LÉGENDES ET BARRES DE PROGRESSION
+    // ------------------------------------------------
+
+    document.querySelectorAll("[data-sector]").forEach(function (dot) {
+        const index = secteurs.findIndex(
+            item => item.nom === dot.dataset.sector
+        );
+
+        dot.style.background = secteurColor(
+            dot.dataset.sector,
+            Math.max(index, 0)
+        );
+    });
+
+    document.querySelectorAll(".js-ratio").forEach(function (bar) {
+        const part = Number(bar.dataset.part) || 0;
+        const total = Number(bar.dataset.total) || 0;
+
+        const percentage = total
+            ? Math.min(100, Math.max(0, part / total * 100))
+            : 0;
+
+        bar.style.width = percentage + "%";
+    });
+
+    document.querySelectorAll(".js-ratio-text").forEach(function (label) {
+        const part = Number(label.dataset.part) || 0;
+        const total = Number(label.dataset.total) || 0;
+
+        const percentage = total
+            ? (part / total * 100).toFixed(1)
+            : "0.0";
+
+        label.textContent = `(${percentage} %)`;
+    });
+
+    // ------------------------------------------------
+    // 4. DONNÉES DES GRAPHIQUES
+    // ------------------------------------------------
+
+    const sectorLabels = secteurs.map(item => item.nom);
+    const sectorValues = secteurs.map(item => Number(item.nombre) || 0);
+
+    const sectorColors = secteurs.map(
+        (item, index) => secteurColor(item.nom, index)
+    );
+
+    function sectorConfig(showLegend = true) {
+        return {
+            type: "doughnut",
+            data: {
+                labels: sectorLabels,
+                datasets: [{
+                    data: sectorValues,
+                    backgroundColor: sectorColors,
+                    borderColor: "#ffffff",
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                ...baseOptions,
+                cutout: "64%",
+                plugins: {
+                    legend: {
+                        display: showLegend,
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: "rectRounded",
+                            boxWidth: 10,
+                            padding: 12,
+                            font: { size: 10 }
                         }
+                    },
+                    tooltip: {
+                        callbacks: { label: percentTooltip }
                     }
                 }
             }
-        }
-    });
-
-    // ==========================================
-    // 2. GRAPHIQUE RÉGIONS
-    // ==========================================
-    const ctxRegion = document.getElementById('chartRegions').getContext('2d');
-    const allLabels = [{% for r in all_regions %}'{{ r.nom }}',{% endfor %}];
-    const allData = [{% for r in all_regions %}{{ r.nb }},{% endfor %}];
-
-    const rowsPerPage = 7;
-    let currentPage = 0;
-    const totalPages = Math.ceil(allLabels.length / rowsPerPage);
-    let myChart = null;
-
-    function renderChart(page) {
-        const start = page * rowsPerPage;
-        const end = start + rowsPerPage;
-        const labelsSlice = allLabels.slice(start, end);
-        const dataSlice = allData.slice(start, end);
-        
-        const maxVal = Math.max(...allData) * 1.1;
-        
-        // Dégradé bleu élégant
-        const gradient = ctxRegion.createLinearGradient(0, 0, 800, 0);
-        gradient.addColorStop(0, '#1e293b'); 
-        gradient.addColorStop(1, '#3b82f6'); 
-
-        const chartData = {
-            labels: labelsSlice,
-            datasets: [
-                {
-                    label: 'Fond',
-                    data: dataSlice.map(() => maxVal), 
-                    backgroundColor: '#e2e8f0', 
-                    barThickness: 20, 
-                    borderRadius: 10,
-                    borderSkipped: false
-                },
-                {
-                    label: 'Appels d\'offres',
-                    data: dataSlice,
-                    backgroundColor: gradient, 
-                    barThickness: 20,
-                    borderRadius: 10,
-                    borderSkipped: false,
-                    hoverBackgroundColor: '#0f172a'
-                }
-            ]
         };
+    }
 
-        if (myChart) {
-            myChart.data = chartData;
-            myChart.update();
-        } else {
-            myChart = new Chart(ctxRegion, {
-                type: 'bar', data: chartData,
+    const sortedRegions = [...regions].sort(
+        (a, b) => (Number(b.nb) || 0) - (Number(a.nb) || 0)
+    );
+
+    const regionLabels = sortedRegions.map(item => item.nom);
+    const regionValues = sortedRegions.map(item => Number(item.nb) || 0);
+
+    // ------------------------------------------------
+    // 5. PRÉPARATION DES SÉRIES TEMPORELLES PAR SECTEUR
+    // ------------------------------------------------
+
+    const secteursDisponibles = new Set([
+        ...SECTEURS_CANONIQUES,
+        ...secteursTempsDB
+    ]);
+
+    const secteursGraphiques = SECTEURS_CANONIQUES.filter(
+        nom => secteursDisponibles.has(nom)
+    );
+
+    function monthKey(value) {
+        if (!value) return null;
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return null;
+
+        const year = date.getUTCFullYear();
+        const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+
+        return `${year}-${month}`;
+    }
+
+    function yearKey(value) {
+        if (!value) return null;
+
+        const text = String(value).trim();
+        const match = text.match(/^(\d{4})/);
+
+        if (match) return match[1];
+
+        const date = new Date(text);
+
+        if (Number.isNaN(date.getTime())) return null;
+
+        return String(date.getUTCFullYear());
+    }
+
+    function formatMonthKey(key) {
+        const parts = key.split("-");
+        const date = new Date(Date.UTC(
+            Number(parts[0]),
+            Number(parts[1]) - 1,
+            1
+        ));
+
+        return date.toLocaleDateString("fr-FR", {
+            month: "short",
+            year: "numeric",
+            timeZone: "UTC"
+        });
+    }
+
+    function prepareMonthlyDatasets() {
+        const totals = {};
+
+        const monthKeys = [...new Set(
+            moisSecteurs
+                .map(item => monthKey(item.mois))
+                .filter(Boolean)
+        )].sort();
+
+        moisSecteurs.forEach(function (item) {
+            const key = monthKey(item.mois);
+            const sector = item.secteur__nom;
+            const total = Number(item.total) || 0;
+
+            if (!key || !sector) return;
+
+            if (!totals[key]) totals[key] = {};
+
+            totals[key][sector] = total;
+        });
+
+        const datasets = secteursGraphiques.map(function (sector, index) {
+            const color = secteurColor(sector, index);
+
+            return {
+                label: sector,
+                data: monthKeys.map(
+                    key => totals[key]?.[sector] || 0
+                ),
+                borderColor: color,
+                backgroundColor: color,
+                pointBackgroundColor: color,
+                pointBorderColor: "#ffffff",
+                pointBorderWidth: 1.5,
+                borderWidth: 2.5,
+                fill: false,
+                tension: 0.25,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                spanGaps: true
+            };
+        });
+
+        return {
+            labels: monthKeys.map(formatMonthKey),
+            datasets: datasets
+        };
+    }
+
+    function prepareAnnualDatasets() {
+        const totals = {};
+
+        const yearKeys = [...new Set(
+            anneesSecteurs
+                .map(item => yearKey(item.annee))
+                .filter(Boolean)
+        )].sort();
+
+        anneesSecteurs.forEach(function (item) {
+            const key = yearKey(item.annee);
+            const sector = item.secteur__nom;
+            const total = Number(item.total) || 0;
+
+            if (!key || !sector) return;
+
+            if (!totals[key]) totals[key] = {};
+
+            totals[key][sector] = total;
+        });
+
+        const datasets = secteursGraphiques.map(function (sector, index) {
+            const color = secteurColor(sector, index);
+
+            return {
+                label: sector,
+                data: yearKeys.map(
+                    key => totals[key]?.[sector] || 0
+                ),
+                backgroundColor: color,
+                borderColor: color,
+                borderWidth: 1,
+                borderRadius: 3,
+                maxBarThickness: 48
+            };
+        });
+
+        return {
+            labels: yearKeys,
+            datasets: datasets
+        };
+    }
+
+    // ------------------------------------------------
+    // 6. DEMI-DIAGRAMME DE NIGHTINGALE : MODES
+    // ------------------------------------------------
+
+    function createNightingaleModesChart() {
+        const visual = document.getElementById("modesNightingaleVisual");
+        const legend = document.getElementById("modesNightingaleLegend");
+        const tooltip = document.getElementById("modesNightingaleTooltip");
+        const wrap = document.getElementById("modesChartWrap");
+
+        if (!visual || !legend) return;
+
+        const values = modes.map(item => ({
+            name: String(item.nom || "Mode non renseigné"),
+            value: Math.max(0, Number(item.total) || 0)
+        }));
+
+        const total = values.reduce(
+            (sum, item) => sum + item.value,
+            0
+        );
+
+        visual.innerHTML = "";
+        legend.innerHTML = "";
+
+        if (tooltip) {
+            tooltip.style.display = "none";
+        }
+
+        if (!values.length || total === 0) {
+            visual.innerHTML =
+                '<div class="stats-nightingale-empty">Aucune donnée disponible pour les modes de passation.</div>';
+            return;
+        }
+
+        const width = 600;
+        const height = 300;
+        const centerX = 300;
+        const centerY = 270;
+        const maxRadius = 205;
+        const maxValue = Math.max(...values.map(item => item.value), 1);
+        const angleGap = Math.min(0.035, Math.PI / (values.length * 5));
+        const startAngle = Math.PI;
+        const fullSweep = Math.PI;
+
+        function polarPoint(radius, angle) {
+            return {
+                x: centerX + radius * Math.cos(angle),
+                y: centerY + radius * Math.sin(angle)
+            };
+        }
+
+        function makeSectorPath(radius, start, end) {
+            if (radius <= 0) return "";
+
+            const p1 = polarPoint(radius, start);
+            const p2 = polarPoint(radius, end);
+            const largeArc = (end - start) > Math.PI ? 1 : 0;
+
+            return [
+                `M ${centerX} ${centerY}`,
+                `L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+                `A ${radius.toFixed(2)} ${radius.toFixed(2)} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+                "Z"
+            ].join(" ");
+        }
+
+        function showTooltip(event, item, percentage) {
+            if (!tooltip || !wrap) return;
+
+            tooltip.textContent =
+                `${item.name} : ${item.value} marché(s) — ${percentage.toFixed(1)} %`;
+
+            tooltip.style.display = "block";
+
+            const wrapBounds = wrap.getBoundingClientRect();
+            const visualBounds = visual.getBoundingClientRect();
+
+            let x;
+            let y;
+
+            if (
+                event &&
+                typeof event.clientX === "number" &&
+                event.clientX !== 0
+            ) {
+                x = event.clientX - wrapBounds.left + 12;
+                y = event.clientY - wrapBounds.top + 12;
+            } else {
+                x = visualBounds.left - wrapBounds.left +
+                    visualBounds.width / 2;
+                y = visualBounds.top - wrapBounds.top + 12;
+            }
+
+            const maxWidth = Math.max(
+                100,
+                Math.min(220, wrap.clientWidth - 16)
+            );
+
+            tooltip.style.maxWidth = `${maxWidth}px`;
+
+            const tooltipWidth = tooltip.offsetWidth || maxWidth;
+            const tooltipHeight = tooltip.offsetHeight || 48;
+
+            const maxX = Math.max(8, wrap.clientWidth - tooltipWidth - 8);
+            const maxY = Math.max(8, wrap.clientHeight - tooltipHeight - 8);
+
+            x = Math.max(8, Math.min(x, maxX));
+            y = Math.max(8, Math.min(y, maxY));
+
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+        }
+
+        function hideTooltip() {
+            if (tooltip) {
+                tooltip.style.display = "none";
+            }
+        }
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        svg.setAttribute("role", "group");
+        svg.setAttribute(
+            "aria-label",
+            "Demi-diagramme polaire des modes de passation"
+        );
+
+        [0.25, 0.5, 0.75, 1].forEach(factor => {
+            const r = maxRadius * factor;
+            const arc = document.createElementNS(svgNS, "path");
+            const left = polarPoint(r, Math.PI);
+            const right = polarPoint(r, Math.PI * 2);
+
+            arc.setAttribute(
+                "d",
+                `M ${left.x} ${left.y} A ${r} ${r} 0 0 1 ${right.x} ${right.y}`
+            );
+            arc.setAttribute("fill", "none");
+            arc.setAttribute("stroke", "#E7ECF1");
+            arc.setAttribute("stroke-width", "1");
+
+            svg.appendChild(arc);
+        });
+
+        values.forEach((item, index) => {
+            const slice = fullSweep / values.length;
+            const start = startAngle + index * slice + angleGap / 2;
+            const end = startAngle + (index + 1) * slice - angleGap / 2;
+
+            const radius = item.value > 0
+                ? Math.max(13, maxRadius * Math.sqrt(item.value / maxValue))
+                : 0;
+
+            const color = paletteModes[index % paletteModes.length];
+            const path = document.createElementNS(svgNS, "path");
+            const percentage = total
+                ? (item.value / total * 100)
+                : 0;
+
+            path.setAttribute("d", makeSectorPath(radius, start, end));
+            path.setAttribute("fill", color);
+            path.setAttribute("class", "stats-nightingale-sector");
+            path.setAttribute("tabindex", "0");
+            path.setAttribute("role", "button");
+            path.setAttribute(
+                "aria-label",
+                `${item.name} : ${item.value} marché(s), ${percentage.toFixed(1)} %`
+            );
+
+            const title = document.createElementNS(svgNS, "title");
+            title.textContent =
+                `${item.name} : ${item.value} (${percentage.toFixed(1)} %)`;
+
+            path.appendChild(title);
+
+            path.addEventListener("mouseenter", event => {
+                showTooltip(event, item, percentage);
+            });
+
+            path.addEventListener("mousemove", event => {
+                showTooltip(event, item, percentage);
+            });
+
+            path.addEventListener("click", event => {
+                showTooltip(event, item, percentage);
+            });
+
+            path.addEventListener("mouseleave", hideTooltip);
+
+            path.addEventListener("focus", event => {
+                showTooltip(event, item, percentage);
+            });
+
+            path.addEventListener("blur", hideTooltip);
+
+            path.addEventListener("keydown", event => {
+                if (event.key === "Escape") {
+                    hideTooltip();
+                }
+
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    showTooltip(event, item, percentage);
+                }
+            });
+
+            svg.appendChild(path);
+
+            const legendItem = document.createElement("div");
+            legendItem.className = "stats-nightingale-legend-item";
+
+            const dot = document.createElement("span");
+            dot.className = "stats-nightingale-legend-dot";
+            dot.style.backgroundColor = color;
+            dot.setAttribute("aria-hidden", "true");
+
+            const label = document.createElement("span");
+            label.textContent = item.name;
+
+            const number = document.createElement("strong");
+            number.textContent =
+                `${item.value} · ${percentage.toFixed(1)} %`;
+
+            legendItem.appendChild(dot);
+            legendItem.appendChild(label);
+            legendItem.appendChild(number);
+
+            legend.appendChild(legendItem);
+        });
+
+        const baseline = document.createElementNS(svgNS, "line");
+
+        baseline.setAttribute("x1", String(centerX - maxRadius));
+        baseline.setAttribute("y1", String(centerY));
+        baseline.setAttribute("x2", String(centerX + maxRadius));
+        baseline.setAttribute("y2", String(centerY));
+        baseline.setAttribute("stroke", "#DCE3EA");
+        baseline.setAttribute("stroke-width", "1.5");
+
+        svg.appendChild(baseline);
+        visual.appendChild(svg);
+    }
+
+    // ------------------------------------------------
+    // 7. INITIALISATION DES GRAPHIQUES
+    // ------------------------------------------------
+
+    const initializers = {
+
+        overview: function () {
+            createChart("overviewSectorChart", sectorConfig(false));
+        },
+
+        classification: function () {
+            createChart("sectorDetailChart", sectorConfig());
+            createNightingaleModesChart();
+        },
+
+        geography: function () {
+            const container = document.getElementById(
+                "regionsChartContainer"
+            );
+
+            if (container) {
+                container.style.height = Math.max(
+                    320,
+                    regionLabels.length * 28 + 40
+                ) + "px";
+            }
+
+            createChart("regionsChart", {
+                type: "bar",
+
+                data: {
+                    labels: regionLabels,
+                    datasets: [{
+                        label: "Appels d'offres",
+                        data: regionValues,
+                        backgroundColor: regionValues.map(
+                            (_, i) => i === 0 ? COLORS.blue : COLORS.charcoal
+                        ),
+                        borderRadius: 3,
+                        borderSkipped: false,
+                        maxBarThickness: 16,
+                        categoryPercentage: 0.75,
+                        barPercentage: 0.85
+                    }]
+                },
+
                 options: {
-                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-                    layout: { padding: { left: 10 } },
-                    plugins: { 
+                    ...baseOptions,
+                    indexAxis: "y",
+
+                    layout: {
+                        padding: { right: 12 }
+                    },
+
+                    plugins: {
                         legend: { display: false },
-                        tooltip: { 
-                            backgroundColor: '#0f172a', padding: 10,
-                            filter: (item) => item.datasetIndex === 1, 
-                            callbacks: { label: (context) => ` ${context.raw} appels d'offres` }
+                        tooltip: {
+                            callbacks: {
+                                label: c => ` ${c.raw} appel(s) d'offres`
+                            }
                         }
                     },
-                    scales: { 
-                        x: { beginAtZero: true, display: false, max: maxVal },
-                        y: { 
-                            grid: { display: false }, 
-                            border: {display: false}, 
-                            ticks: { 
-                                font: { size: 12, weight: '700' }, 
-                                color: '#334155',
-                                padding: 15 
-                            } 
-                        } 
+
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 },
+                            grid: { color: COLORS.grid }
+                        },
+                        y: {
+                            ticks: {
+                                autoSkip: false,
+                                font: { size: 11 }
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        },
+
+        evolution: function () {
+
+            const monthlyData = prepareMonthlyDatasets();
+
+            createChart("monthlyChart", {
+                type: "line",
+
+                data: monthlyData,
+
+                options: {
+                    ...baseOptions,
+
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: "bottom",
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "circle",
+                                boxWidth: 8,
+                                padding: 16,
+                                font: { size: 11 }
+                            }
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ` ${context.dataset.label} : ${context.raw} publication(s)`;
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 0
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 },
+                            grid: { color: COLORS.grid },
+                            title: {
+                                display: true,
+                                text: "Nombre d'appels d'offres"
+                            }
+                        }
+                    }
+                }
+            });
+
+            const annualData = prepareAnnualDatasets();
+
+            createChart("yearlyChart", {
+                type: "bar",
+
+                data: annualData,
+
+                options: {
+                    ...baseOptions,
+
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: "bottom",
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "rectRounded",
+                                boxWidth: 10,
+                                padding: 16,
+                                font: { size: 11 }
+                            }
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return ` ${context.dataset.label} : ${context.raw} publication(s)`;
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            stacked: false
+                        },
+
+                        y: {
+                            beginAtZero: true,
+                            stacked: false,
+                            ticks: { precision: 0 },
+                            grid: { color: COLORS.grid },
+                            title: {
+                                display: true,
+                                text: "Nombre d'appels d'offres"
+                            }
+                        }
                     }
                 }
             });
         }
+    };
 
-        document.getElementById('pageInfo').innerText = `Page ${page + 1} / ${totalPages}`;
-        document.getElementById('btnPrev').disabled = page === 0;
-        document.getElementById('btnNext').disabled = page >= totalPages - 1;
+    // ------------------------------------------------
+    // 8. NAVIGATION DEPUIS LA BARRE LATÉRALE
+    // ------------------------------------------------
+
+    const panelNames = [
+        "overview",
+        "classification",
+        "geography",
+        "evolution",
+        "quality"
+    ];
+
+    const panels = document.querySelectorAll(".stats-panel");
+    const initialised = {};
+
+    function activatePanel(name) {
+
+        if (name === "sectors" || name === "modes") {
+            name = "classification";
+        }
+
+        if (!panelNames.includes(name)) {
+            name = "overview";
+        }
+
+        const panel = document.getElementById("panel-" + name);
+
+        if (!panel) return;
+
+        panels.forEach(function (item) {
+            const isActive = item === panel;
+            item.classList.toggle("active", isActive);
+            item.setAttribute("aria-hidden", String(!isActive));
+        });
+
+        if (!initialised[name]) {
+            initialised[name] = true;
+
+            if (initializers[name]) {
+                initializers[name]();
+            }
+        } else {
+            Object.values(charts).forEach(function (chart) {
+                if (chart && typeof chart.resize === "function") {
+                    chart.resize();
+                }
+            });
+        }
     }
 
-    function changePage(direction) { currentPage += direction; renderChart(currentPage); }
-    if (allLabels.length > 0) renderChart(0);
+    function activateFromHash() {
+        const name = window.location.hash.replace(/^#/, "");
+        activatePanel(name || "overview");
+    }
+
+    activateFromHash();
+    window.addEventListener("hashchange", activateFromHash);
+
+    // ------------------------------------------------
+    // 9. PAGINATION DU TABLEAU RÉGIONAL
+    // ------------------------------------------------
+
+    const regionRows = document.querySelectorAll(
+        "#regionsTable tbody tr[data-row]"
+    );
+
+    const rowsPerPage = 8;
+    let regionPage = 1;
+
+    const regionPrev = document.getElementById("regionPrev");
+    const regionNext = document.getElementById("regionNext");
+    const regionInfo = document.getElementById("regionPageInfo");
+
+    function totalRegionPages() {
+        return Math.max(
+            1,
+            Math.ceil(regionRows.length / rowsPerPage)
+        );
+    }
+
+    function updateRegionPage() {
+        const start = (regionPage - 1) * rowsPerPage;
+
+        regionRows.forEach((row, index) => {
+            row.style.display = (
+                index >= start &&
+                index < start + rowsPerPage
+            ) ? "" : "none";
+        });
+
+        if (regionInfo) {
+            regionInfo.textContent =
+                `Page ${regionPage} sur ${totalRegionPages()}`;
+        }
+
+        if (regionPrev) {
+            regionPrev.disabled = regionPage <= 1;
+        }
+
+        if (regionNext) {
+            regionNext.disabled =
+                regionPage >= totalRegionPages();
+        }
+    }
+
+    if (regionPrev) {
+        regionPrev.addEventListener("click", function () {
+            if (regionPage > 1) {
+                regionPage--;
+                updateRegionPage();
+            }
+        });
+    }
+
+    if (regionNext) {
+        regionNext.addEventListener("click", function () {
+            if (regionPage < totalRegionPages()) {
+                regionPage++;
+                updateRegionPage();
+            }
+        });
+    }
+
+    updateRegionPage();
+
+});
 </script>
+
 {% endblock %}

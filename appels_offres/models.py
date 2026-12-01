@@ -128,3 +128,36 @@ class SynchronisationLog(models.Model):
 
     class Meta:
         ordering = ["-date_sync"]
+class Notification(models.Model):
+    TYPE_CHOICES = [
+        ("nouvel_ao", "Nouvel appel d'offres"),
+        ("synchronisation", "Synchronisation ARMP"),
+        ("classification", "Classification IA"),
+    ]
+
+    utilisateur = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notifications"
+    )
+    titre = models.CharField(max_length=200)
+    message = models.TextField()
+    type_notification = models.CharField(
+        max_length=30,
+        choices=TYPE_CHOICES
+    )
+    appel_offre = models.ForeignKey(
+        AppelOffre,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="notifications"
+    )
+    lue = models.BooleanField(default=False)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date_creation"]
+
+    def __str__(self):
+        return self.titre
