@@ -13,6 +13,7 @@ from django.http import JsonResponse
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.utils import timezone
 
@@ -30,6 +31,11 @@ from .models import (
     ClassificationLog,
     SynchronisationLog,
     Notification,
+)
+from .permissions import (
+    ROLE_ADMINISTRATEUR,
+    ROLE_RESPONSABLE,
+    ROLE_AGENT,
 )
 
 
@@ -1232,26 +1238,33 @@ def lancer_synchronisation(request):
 
         log_sync.save()
 
-        # 5. Envoyer une notification de fin.
+                # 5. Envoyer une notification de fin.
         try:
-            Notification.objects.create(
-                utilisateur=request.user,
-                titre=(
-                    "Synchronisation ARMP terminée"
-                    if not total_erreurs
-                    else "Synchronisation ARMP avec des erreurs"
-                ),
-                message=(
-                    f"{crees} nouvel(s) appel(s) ajouté(s), "
-                    f"{ignores} ignoré(s), "
-                    f"{erreurs_import} erreur(s) d'importation, "
-                    f"{erreurs_ia} erreur(s) IA."
-                ),
-                type_notification="synchronisation",
-            )
-        except Exception:
-            pass
+            destinataires = User.objects.filter(
+                is_active=True,
+                groups__name__in=["Administrateur", "Responsable"],
+            ).distinct()
 
+            for destinataire in destinataires:
+                Notification.objects.create(
+                    utilisateur=destinataire,
+                    titre=(
+                        "Synchronisation ARMP terminée"
+                        if not total_erreurs
+                        else "Synchronisation ARMP avec des erreurs"
+                    ),
+                    message=(
+                        f"{crees} nouvel(s) appel(s) ajouté(s), "
+                        f"{ignores} ignoré(s), "
+                        f"{erreurs_import} erreur(s) d'importation, "
+                        f"{erreurs_ia} erreur(s) IA."
+                    ),
+                    type_notification="synchronisation",
+                )
+        except Exception as erreur_notification:
+            details_erreurs.append(
+                f"Erreur notification : {str(erreur_notification)[:250]}"
+            )
         if total_erreurs:
             messages.warning(
                 request,
@@ -1313,11 +1326,11 @@ def liste_notifications(request):
         request,
         "appels_offres/notifications.html",
         {
+            "notifications": page_obj,
             "page_obj": page_obj,
             "total_non_lues": total_non_lues,
         },
     )
-
 
 @login_required
 @require_POST
