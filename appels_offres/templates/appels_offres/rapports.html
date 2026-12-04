@@ -439,6 +439,161 @@
             animation: none !important;
         }
     }
+
+    /* Assistant de filtres en trois étapes */
+    .rapport-wizard {
+        margin-top: 8px;
+    }
+
+    .rapport-wizard-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .rapport-wizard-step-label {
+        color: #294d72;
+        font-size: .86rem;
+        font-weight: 700;
+    }
+
+    .rapport-wizard-counter {
+        color: #718096;
+        font-size: .78rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .rapport-wizard-track {
+        height: 7px;
+        background: #edf1f5;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .rapport-wizard-fill {
+        height: 100%;
+        width: 33.333%;
+        background: #54799e;
+        border-radius: 20px;
+        transition: width .2s ease;
+    }
+
+    .rapport-wizard-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .rapport-wizard-grid.criteria-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .rapport-wizard-field {
+        min-width: 0;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #e5ebf2;
+        border-radius: 9px;
+    }
+
+    .rapport-wizard-field .form-label {
+        display: block;
+        margin-bottom: 7px;
+    }
+
+    .rapport-wizard-field .form-control,
+    .rapport-wizard-field .form-select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .rapport-wizard-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #edf1f5;
+    }
+
+    .rapport-wizard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #edf1f5;
+    }
+
+    .rapport-wizard-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .rapport-wizard-summary-item {
+        min-width: 0;
+        padding: 11px 13px;
+        background: #f8fafc;
+        border: 1px solid #e5ebf2;
+        border-radius: 8px;
+    }
+
+    .rapport-wizard-summary-label {
+        display: block;
+        color: #718096;
+        font-size: .74rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .rapport-wizard-summary-value {
+        display: block;
+        color: #294d72;
+        font-size: .84rem;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .rapport-wizard-step[hidden] {
+        display: none !important;
+    }
+
+    @media (max-width: 900px) {
+        .rapport-wizard-grid.criteria-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .rapport-wizard-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .rapport-wizard-grid,
+        .rapport-wizard-grid.criteria-grid,
+        .rapport-wizard-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .rapport-wizard-navigation,
+        .rapport-wizard-actions {
+            justify-content: stretch;
+        }
+
+        .rapport-wizard-navigation .btn,
+        .rapport-wizard-actions .btn {
+            flex: 1;
+        }
+    }
+
 </style>
 
 <div class="rapport-page">
@@ -482,169 +637,314 @@
             Filtres de recherche
         </div>
         <p class="rapport-section-description">
-            Affinez les résultats en combinant plusieurs critères.
+            Renseignez vos critères en trois étapes pour obtenir un rapport ciblé.
         </p>
 
-        <form method="get" action="{% url 'appels_offres:rapports' %}">
-            <div class="rapport-group-title">
-                <span class="rapport-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
-                Recherche générale
-            </div>
+        <form method="get" action="{% url 'appels_offres:rapports' %}"
+              id="rapport-wizard-form">
 
-            <div class="row g-3 mb-3">
-                <div class="col-12">
-                    <label for="rapport-q" class="form-label">Mots-clés</label>
-                    <input type="text" class="form-control" id="rapport-q" name="q"
-                           value="{{ filtres.q }}"
-                           placeholder="Titre, autorité contractante, référence ARMP...">
-                </div>
-            </div>
+            <div class="rapport-wizard" id="rapport-wizard">
 
-            <div class="rapport-group-title">
-                <span class="rapport-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-                Période de publication
-            </div>
-
-            <div class="row g-3 mb-3">
-                <div class="col-md-6">
-                    <label for="date_debut" class="form-label">Date de début</label>
-                    <input type="date" class="form-control" id="date_debut"
-                           name="date_debut" value="{{ filtres.date_debut }}">
-                </div>
-                <div class="col-md-6">
-                    <label for="date_fin" class="form-label">Date de fin</label>
-                    <input type="date" class="form-control" id="date_fin"
-                           name="date_fin" value="{{ filtres.date_fin }}">
-                </div>
-            </div>
-
-            <div class="rapport-group-title">
-                <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/></svg></span>
-                Classification et procédure
-            </div>
-
-            <div class="row g-3 mb-3">
-                <div class="col-md-6">
-                    <label for="secteur" class="form-label">Secteur</label>
-                    <select class="form-select" id="secteur" name="secteur">
-                        <option value="">Tous les secteurs</option>
-                        {% for secteur in secteurs %}
-                            <option value="{{ secteur.id }}"
-                                {% if filtres.secteur == secteur.id|stringformat:"s" %}selected{% endif %}>
-                                {{ secteur.nom }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <div class="rapport-wizard-top">
+                    <span class="rapport-wizard-step-label" id="rapport-step-label">
+                        Étape 1 — Recherche et période
+                    </span>
+                    <span class="rapport-wizard-counter" id="rapport-step-counter">
+                        1 / 3
+                    </span>
                 </div>
 
-                <div class="col-md-6">
-                    <label for="procedure" class="form-label">Type de procédure</label>
-                    <select class="form-select" id="procedure" name="procedure">
-                        <option value="">Toutes les procédures</option>
-                        {% for procedure in procedures %}
-                            <option value="{{ procedure.id }}"
-                                {% if filtres.procedure == procedure.id|stringformat:"s" %}selected{% endif %}>
-                                {{ procedure.nom }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <div class="rapport-wizard-track">
+                    <div class="rapport-wizard-fill" id="rapport-step-fill"></div>
                 </div>
 
-                <div class="col-md-6">
-                    <label for="mode" class="form-label">Mode de passation</label>
-                    <select class="form-select" id="mode" name="mode">
-                        <option value="">Tous les modes</option>
-                        {% for mode in modes %}
-                            <option value="{{ mode }}"
-                                {% if filtres.mode == mode %}selected{% endif %}>
-                                {{ mode }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <!-- ÉTAPE 1 -->
+                <section class="rapport-wizard-step" data-step="0">
+                    <div class="rapport-wizard-grid">
+                        <div class="rapport-wizard-field">
+                            <label for="rapport-q" class="form-label">Mots-clés</label>
+                            <input type="text" class="form-control" id="rapport-q"
+                                   name="q" value="{{ filtres.q }}"
+                                   placeholder="Titre, autorité, référence ARMP...">
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="date_debut" class="form-label">Date de début</label>
+                            <input type="date" class="form-control" id="date_debut"
+                                   name="date_debut" value="{{ filtres.date_debut }}">
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="date_fin" class="form-label">Date de fin</label>
+                            <input type="date" class="form-control" id="date_fin"
+                                   name="date_fin" value="{{ filtres.date_fin }}">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ÉTAPE 2 -->
+                <section class="rapport-wizard-step" data-step="1" hidden>
+                    <div class="rapport-wizard-grid criteria-grid">
+
+                        <div class="rapport-wizard-field">
+                            <label for="secteur" class="form-label">Secteur</label>
+                            <select class="form-select" id="secteur" name="secteur">
+                                <option value="">Tous les secteurs</option>
+                                {% for secteur in secteurs %}
+                                    <option value="{{ secteur.id }}"
+                                        {% if filtres.secteur == secteur.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ secteur.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="procedure" class="form-label">Type de procédure</label>
+                            <select class="form-select" id="procedure" name="procedure">
+                                <option value="">Toutes les procédures</option>
+                                {% for procedure in procedures %}
+                                    <option value="{{ procedure.id }}"
+                                        {% if filtres.procedure == procedure.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ procedure.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="mode" class="form-label">Mode de passation</label>
+                            <select class="form-select" id="mode" name="mode">
+                                <option value="">Tous les modes</option>
+                                {% for mode in modes %}
+                                    <option value="{{ mode }}"
+                                        {% if filtres.mode == mode %}selected{% endif %}>
+                                        {{ mode }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="statut" class="form-label">Statut</label>
+                            <select class="form-select" id="statut" name="statut">
+                                <option value="">Tous les statuts</option>
+                                {% for code, libelle in statuts %}
+                                    <option value="{{ code }}"
+                                        {% if filtres.statut == code %}selected{% endif %}>
+                                        {{ libelle }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="region" class="form-label">Région</label>
+                            <select class="form-select" id="region" name="region">
+                                <option value="">Toutes les régions</option>
+                                {% for region in regions %}
+                                    <option value="{{ region.nom }}"
+                                        {% if filtres.region == region.nom %}selected{% endif %}>
+                                        {{ region.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="district" class="form-label">District</label>
+                            <select class="form-select" id="district" name="district">
+                                <option value="">Tous les districts</option>
+                                {% for district in districts %}
+                                    <option value="{{ district.id }}"
+                                        {% if filtres.district == district.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ district.nom }}{% if district.region %} — {{ district.region.nom }}{% endif %}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="rapport-wizard-field">
+                            <label for="source" class="form-label">Source des données</label>
+                            <select class="form-select" id="source" name="source">
+                                <option value="">Toutes les sources</option>
+                                {% for code, libelle in sources %}
+                                    <option value="{{ code }}"
+                                        {% if filtres.source == code %}selected{% endif %}>
+                                        {{ libelle }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ÉTAPE 3 -->
+                <section class="rapport-wizard-step" data-step="2" hidden>
+                    <p class="rapport-section-description mb-3">
+                        Vérifiez les critères sélectionnés avant de lancer la recherche
+                        ou de télécharger le fichier CSV.
+                    </p>
+
+                    <div class="rapport-wizard-summary" id="rapport-wizard-summary">
+                    </div>
+                </section>
+
+                <div class="rapport-wizard-navigation">
+                    <button type="button" class="btn btn-outline-secondary"
+                            id="rapport-step-prev" disabled>
+                        Précédent
+                    </button>
+
+                    <button type="button" class="btn btn-primary"
+                            id="rapport-step-next">
+                        Suivant
+                    </button>
                 </div>
 
-                <div class="col-md-6">
-                    <label for="statut" class="form-label">Statut</label>
-                    <select class="form-select" id="statut" name="statut">
-                        <option value="">Tous les statuts</option>
-                        {% for code, libelle in statuts %}
-                            <option value="{{ code }}"
-                                {% if filtres.statut == code %}selected{% endif %}>
-                                {{ libelle }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                <div class="rapport-wizard-actions" id="rapport-wizard-actions" hidden>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="rapport-icon">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="10.8" cy="10.8" r="7"/>
+                                <path d="m16 16 5 5"/>
+                            </svg>
+                        </span>
+                        Appliquer les filtres
+                    </button>
+
+                    <button type="submit" class="btn btn-success"
+                            formaction="{% url 'appels_offres:exporter_rapports_csv' %}">
+                        <span class="rapport-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <path d="M14 2v6h6M8 13h2l2 4 2-4h2M8 19h8"/>
+                            </svg>
+                        </span>
+                        Exporter en CSV
+                    </button>
+
+                    <a href="{% url 'appels_offres:rapports' %}"
+                       class="btn btn-outline-secondary">
+                        Réinitialiser
+                    </a>
                 </div>
-            </div>
-
-            <div class="rapport-group-title">
-                <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
-                Localisation et origine des données
-            </div>
-
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="region" class="form-label">Région</label>
-                    <select class="form-select" id="region" name="region">
-                        <option value="">Toutes les régions</option>
-                        {% for region in regions %}
-                            <option value="{{ region.nom }}"
-                                {% if filtres.region == region.nom %}selected{% endif %}>
-                                {{ region.nom }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="district" class="form-label">District</label>
-                    <select class="form-select" id="district" name="district">
-                        <option value="">Tous les districts</option>
-                        {% for district in districts %}
-                            <option value="{{ district.id }}"
-                                {% if filtres.district == district.id|stringformat:"s" %}selected{% endif %}>
-                                {{ district.nom }}{% if district.region %} — {{ district.region.nom }}{% endif %}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="col-md-6">
-                    <label for="source" class="form-label">Source des données</label>
-                    <select class="form-select" id="source" name="source">
-                        <option value="">Toutes les sources</option>
-                        {% for code, libelle in sources %}
-                            <option value="{{ code }}"
-                                {% if filtres.source == code %}selected{% endif %}>
-                                {{ libelle }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-
-            <div class="rapport-actions mt-4">
-                <button type="submit" class="btn btn-primary">
-                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg></span>
-                    Appliquer les filtres
-                </button>
-
-                <button type="submit" class="btn btn-success"
-                        formaction="{% url 'appels_offres:exporter_rapports_csv' %}">
-                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h2l2 4 2-4h2M8 19h8"/></svg></span>
-                    Exporter en CSV
-                </button>
-
-                <a href="{% url 'appels_offres:rapports' %}"
-                   class="btn btn-outline-secondary">
-                    <span class="rapport-icon"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>
-                    Réinitialiser
-                </a>
             </div>
         </form>
     </div>
 
-    <!-- INDICATEURS -->
+    <script>
+    (function () {
+        const wizard = document.getElementById("rapport-wizard");
+        if (!wizard) return;
+
+        const steps = Array.from(wizard.querySelectorAll(".rapport-wizard-step"));
+        const previousButton = document.getElementById("rapport-step-prev");
+        const nextButton = document.getElementById("rapport-step-next");
+        const actions = document.getElementById("rapport-wizard-actions");
+        const label = document.getElementById("rapport-step-label");
+        const counter = document.getElementById("rapport-step-counter");
+        const progress = document.getElementById("rapport-step-fill");
+        const summary = document.getElementById("rapport-wizard-summary");
+        const form = document.getElementById("rapport-wizard-form");
+
+        const titles = [
+            "Étape 1 — Recherche et période",
+            "Étape 2 — Critères de sélection",
+            "Étape 3 — Vérification et validation"
+        ];
+
+        const fields = [
+            ["Mots-clés", "rapport-q"],
+            ["Date de début", "date_debut"],
+            ["Date de fin", "date_fin"],
+            ["Secteur", "secteur"],
+            ["Type de procédure", "procedure"],
+            ["Mode de passation", "mode"],
+            ["Statut", "statut"],
+            ["Région", "region"],
+            ["District", "district"],
+            ["Source des données", "source"]
+        ];
+
+        let current = 0;
+
+        function fieldValue(id) {
+            const field = document.getElementById(id);
+            if (!field) return "—";
+
+            if (field.tagName === "SELECT") {
+                return field.selectedOptions.length
+                    ? field.selectedOptions[0].text.trim()
+                    : "—";
+            }
+
+            return field.value.trim() || "Non renseigné";
+        }
+
+        function updateSummary() {
+            summary.replaceChildren();
+
+            fields.forEach(function (item) {
+                const card = document.createElement("div");
+                card.className = "rapport-wizard-summary-item";
+
+                const name = document.createElement("span");
+                name.className = "rapport-wizard-summary-label";
+                name.textContent = item[0];
+
+                const value = document.createElement("span");
+                value.className = "rapport-wizard-summary-value";
+                value.textContent = fieldValue(item[1]);
+
+                card.append(name, value);
+                summary.appendChild(card);
+            });
+        }
+
+        function showStep(index) {
+            current = Math.max(0, Math.min(index, steps.length - 1));
+
+            steps.forEach(function (step, i) {
+                step.hidden = i !== current;
+            });
+
+            label.textContent = titles[current];
+            counter.textContent = (current + 1) + " / " + steps.length;
+            progress.style.width = ((current + 1) / steps.length * 100) + "%";
+
+            previousButton.disabled = current === 0;
+            nextButton.hidden = current === steps.length - 1;
+            actions.hidden = current !== steps.length - 1;
+
+            if (current === steps.length - 1) {
+                updateSummary();
+            }
+        }
+
+        previousButton.addEventListener("click", function () {
+            showStep(current - 1);
+        });
+
+        nextButton.addEventListener("click", function () {
+            showStep(current + 1);
+        });
+
+        form.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" &&
+                event.target.tagName !== "TEXTAREA" &&
+                current < steps.length - 1) {
+                event.preventDefault();
+                showStep(current + 1);
+            }
+        });
+
+        showStep(0);
+    })();
+    </script>
+
+        <!-- INDICATEURS -->
     <div class="row g-3 mb-3">
         <div class="col-md-4">
             <div class="rapport-indicator">

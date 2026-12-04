@@ -7,8 +7,9 @@
 
 {% block content %}
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% load static %}
+<link href="{% static 'vendor/fonts/fonts.css' %}" rel="stylesheet">
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 
 <style>
 .performance-page {

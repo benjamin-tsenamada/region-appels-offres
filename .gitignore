@@ -280,3 +280,17 @@ appels_offres/templates/appels_offres/base_avant_gestion_utilisateurs.html
 appels_offres/templates/appels_offres/base_menu_seul_avant_restauration.html
 appels_offres/urls_avant_gestion_utilisateurs.py
 appels_offres/views_sauvegarde_avant_roles.py
+# Sauvegardes JSON locales
+sauvegarde_*.json
+
+# Configuration et scripts de travail hors ligne
+config/settings_offline.py
+modifier_rapports_wizard.py
+
+# Anciennes versions temporaires de fichiers Python
+appels_offres/*_avant_correction.py
+appels_offres/*_avant_notification*.py
+
+# Sauvegarde locale de .gitignore
+.gitignore.avant_publication.bak
+appels_offres/views_avant_correction_*.py
