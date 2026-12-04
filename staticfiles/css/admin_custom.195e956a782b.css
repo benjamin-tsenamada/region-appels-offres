@@ -1,0 +1,697 @@
+
+/* ============================================================
+   ADMINISTRATION DJANGO
+   REGION ATSIMO-ANDREFANA
+   Design institutionnel, moderne et responsive
+   ============================================================ */
+
+:root {
+    color-scheme: light !important;
+
+    --admin-navy: #142238;
+    --admin-blue: #294563;
+    --admin-steel: #526f8d;
+    --admin-gold: #d6ad55;
+
+    --admin-bg: #f1f5f9;
+    --admin-white: #ffffff;
+    --admin-text: #243449;
+    --admin-muted: #64748b;
+    --admin-border: #dce4ed;
+
+    --admin-radius: 12px;
+    --admin-shadow: 0 5px 18px rgba(15, 23, 42, 0.09);
+}
+
+/* ============================================================
+   BASE GENERALE
+   ============================================================ */
+
+html {
+    min-height: 100%;
+    background: var(--admin-bg);
+}
+
+body {
+    min-height: 100vh;
+    background:
+        linear-gradient(
+            rgba(15, 23, 42, 0.78),
+            rgba(15, 23, 42, 0.86)
+        ),
+        url("/static/images/toliara.00f51791813b.jpg") center / cover fixed !important;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif !important;
+
+    color: var(--admin-text) !important;
+    font-size: 14px;
+}
+
+.theme-toggle {
+    display: none !important;
+}
+
+a {
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+/* ============================================================
+   EN-TETE
+   ============================================================ */
+
+#header {
+    min-height: 65px;
+    background: var(--admin-navy) !important;
+    color: white !important;
+
+    padding: 12px 25px !important;
+
+    border-bottom: 3px solid var(--admin-gold) !important;
+
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#branding {
+    display: flex;
+    align-items: center;
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: white !important;
+    font-size: 1.08rem !important;
+    font-weight: 800 !important;
+
+    text-decoration: none !important;
+}
+
+#branding h1 img {
+    height: 38px !important;
+    width: 38px !important;
+    object-fit: cover;
+}
+
+#user-tools {
+    color: #dbe4ef !important;
+    font-size: 0.82rem !important;
+}
+
+#user-tools a {
+    color: white !important;
+    font-weight: 600 !important;
+}
+
+#user-tools a:hover {
+    color: var(--admin-gold) !important;
+}
+
+/* ============================================================
+   FIL D'ARIANE
+   ============================================================ */
+
+div.breadcrumbs {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: var(--admin-muted) !important;
+
+    padding: 12px 28px !important;
+
+    border-bottom: 1px solid var(--admin-border) !important;
+    font-size: 0.83rem;
+}
+
+div.breadcrumbs a {
+    color: var(--admin-blue) !important;
+    font-weight: 650;
+}
+
+div.breadcrumbs a:hover {
+    color: var(--admin-gold) !important;
+}
+
+/* ============================================================
+   CONTENU PRINCIPAL
+   ============================================================ */
+
+#container {
+    min-height: 100vh;
+}
+
+#content {
+    padding: 25px 28px !important;
+}
+
+#content-main {
+    min-width: 0;
+}
+
+#content h1 {
+    color: white !important;
+    font-size: 1.55rem !important;
+    font-weight: 800 !important;
+
+    margin: 0 0 22px !important;
+
+    text-shadow: 0 2px 7px rgba(0, 0, 0, 0.4);
+}
+
+#content p,
+#content li {
+    line-height: 1.55;
+}
+
+/* ============================================================
+   CARTES ET MODULES
+   ============================================================ */
+
+.module,
+#content-related {
+    background: var(--admin-white) !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: var(--admin-radius) !important;
+
+    box-shadow: var(--admin-shadow) !important;
+
+    overflow: hidden !important;
+
+    margin-bottom: 22px !important;
+}
+
+.module h2,
+.module caption,
+.inline-group h2,
+#content-related h2 {
+    background: var(--admin-navy) !important;
+    color: white !important;
+
+    padding: 14px 18px !important;
+
+    font-size: 0.91rem !important;
+    font-weight: 750 !important;
+    letter-spacing: 0.35px;
+
+    border-bottom: 3px solid var(--admin-gold) !important;
+
+    margin: 0 !important;
+}
+
+.module caption {
+    caption-side: top;
+    text-align: left;
+}
+
+/* ============================================================
+   TABLEAUX
+   ============================================================ */
+
+.module table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background: white !important;
+}
+
+.module table th {
+    background: #edf2f7 !important;
+    color: var(--admin-navy) !important;
+
+    font-size: 0.78rem !important;
+    font-weight: 750 !important;
+    text-transform: uppercase;
+
+    padding: 12px 16px !important;
+
+    border-bottom: 1px solid var(--admin-border) !important;
+}
+
+.module table td {
+    background: white !important;
+    color: var(--admin-text) !important;
+
+    padding: 13px 16px !important;
+
+    border-bottom: 1px solid #e8edf3 !important;
+
+    vertical-align: middle !important;
+}
+
+.module table tr:last-child td {
+    border-bottom: none !important;
+}
+
+.module table tr:hover td {
+    background: #f5f8fc !important;
+}
+
+.module table td a {
+    color: var(--admin-blue) !important;
+    font-weight: 650 !important;
+    text-decoration: none !important;
+}
+
+.module table td a:hover {
+    color: #a77b26 !important;
+}
+
+/* ============================================================
+   BOUTONS AJOUTER ET MODIFIER
+   ============================================================ */
+
+.module table td a.addlink,
+.module table td a.changelink {
+    display: inline-block !important;
+
+    padding: 6px 11px !important;
+    margin: 2px 4px 2px 0 !important;
+
+    border-radius: 7px !important;
+
+    font-size: 0.78rem !important;
+    font-weight: 750 !important;
+
+    text-decoration: none !important;
+
+    transition: all 0.2s ease !important;
+}
+
+/* Ajouter */
+
+.module table td a.addlink {
+    background: #e8f5ee !important;
+    color: #17633d !important;
+    border: 1px solid #c5e7d2 !important;
+}
+
+.module table td a.addlink:hover {
+    background: #247c4d !important;
+    color: white !important;
+}
+
+/* Modifier */
+
+.module table td a.changelink {
+    background: #e8f0f8 !important;
+    color: #24547e !important;
+    border: 1px solid #cbdceb !important;
+}
+
+.module table td a.changelink:hover {
+    background: #315f87 !important;
+    color: white !important;
+}
+
+.addlink::before,
+.changelink::before {
+    content: "" !important;
+}
+
+/* ============================================================
+   ACTIONS RECENTES
+   ============================================================ */
+
+#content-related {
+    padding: 0 !important;
+}
+
+#content-related h3 {
+    color: var(--admin-muted) !important;
+
+    font-size: 0.84rem !important;
+    font-weight: 750 !important;
+
+    padding: 15px 18px 5px !important;
+    margin: 0 !important;
+}
+
+#content-related ul {
+    padding: 5px 18px 16px !important;
+}
+
+#content-related li {
+    color: var(--admin-text) !important;
+    font-size: 0.83rem !important;
+    margin-bottom: 9px !important;
+}
+
+#content-related li a {
+    color: var(--admin-steel) !important;
+    font-weight: 650 !important;
+}
+
+/* ============================================================
+   BOUTONS GENERAUX
+   ============================================================ */
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button,
+button {
+    background: var(--admin-navy) !important;
+    color: white !important;
+
+    border: 1px solid var(--admin-navy) !important;
+    border-radius: 8px !important;
+
+    padding: 9px 17px !important;
+
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+
+    cursor: pointer !important;
+
+    transition: all 0.2s ease !important;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+a.button:hover,
+button:hover {
+    background: var(--admin-blue) !important;
+    border-color: var(--admin-blue) !important;
+}
+
+/* Bouton de sauvegarde */
+
+.submit-row {
+    background: #edf2f7 !important;
+    border: 1px solid var(--admin-border) !important;
+    border-radius: 10px !important;
+
+    padding: 14px 18px !important;
+    margin-top: 20px !important;
+}
+
+/* ============================================================
+   FORMULAIRES
+   ============================================================ */
+
+.form-row {
+    padding: 13px 18px !important;
+    border-bottom: 1px solid #edf1f5 !important;
+}
+
+.form-row label {
+    color: var(--admin-navy) !important;
+    font-weight: 700 !important;
+    font-size: 0.85rem !important;
+}
+
+fieldset {
+    border: 1px solid var(--admin-border) !important;
+    border-radius: 10px !important;
+
+    margin-bottom: 20px !important;
+    padding: 15px !important;
+
+    background: white !important;
+}
+
+fieldset h2 {
+    border-radius: 7px !important;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+textarea,
+select {
+    max-width: 100%;
+
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 7px !important;
+
+    padding: 9px 11px !important;
+
+    background: white !important;
+    color: var(--admin-text) !important;
+
+    font-size: 0.88rem !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--admin-steel) !important;
+    outline: none !important;
+
+    box-shadow: 0 0 0 3px rgba(82, 111, 141, 0.14) !important;
+}
+
+.help,
+.helptext {
+    color: var(--admin-muted) !important;
+    font-size: 0.78rem !important;
+}
+
+/* ============================================================
+   LISTES ET FILTRES
+   ============================================================ */
+
+#changelist-filter {
+    background: white !important;
+
+    border: 1px solid var(--admin-border) !important;
+    border-radius: 10px !important;
+
+    box-shadow: var(--admin-shadow) !important;
+
+    overflow: hidden;
+}
+
+#changelist-filter h2 {
+    background: var(--admin-navy) !important;
+    color: white !important;
+
+    padding: 13px !important;
+    border-bottom: 3px solid var(--admin-gold) !important;
+}
+
+#changelist-filter h3 {
+    color: var(--admin-navy) !important;
+    font-weight: 750 !important;
+}
+
+#changelist-filter li a {
+    color: var(--admin-steel) !important;
+}
+
+#changelist-filter li.selected a {
+    color: var(--admin-navy) !important;
+    font-weight: 800 !important;
+}
+
+/* Barre de recherche */
+
+#changelist-search {
+    margin-bottom: 15px !important;
+}
+
+#changelist-search input[type="text"] {
+    min-height: 36px;
+}
+
+/* Barre d'outils et pagination */
+
+#changelist .paginator {
+    background: white !important;
+
+    padding: 13px 16px !important;
+
+    border: 1px solid var(--admin-border) !important;
+    border-radius: 0 0 10px 10px !important;
+
+    color: var(--admin-muted) !important;
+}
+
+/* ============================================================
+   MESSAGES ET ERREURS
+   ============================================================ */
+
+.messagelist {
+    padding: 0 !important;
+    margin: 0 0 18px !important;
+}
+
+.messagelist li {
+    border-radius: 8px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 8px !important;
+    box-shadow: var(--admin-shadow);
+}
+
+.errornote,
+ul.errorlist {
+    color: #991b1b !important;
+}
+
+.errornote {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    border-radius: 8px !important;
+    padding: 12px !important;
+}
+
+/* ============================================================
+   TABLEAUX DE RESULTATS ET OBJETS
+   ============================================================ */
+
+#result_list {
+    background: white !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+}
+
+#result_list thead th {
+    background: #eaf0f6 !important;
+    color: var(--admin-navy) !important;
+}
+
+#result_list tbody tr:nth-child(even) td {
+    background: #f8fafc !important;
+}
+
+#result_list tbody tr:hover td {
+    background: #edf4fa !important;
+}
+
+/* ============================================================
+   RESPONSIVE : ECRANS MOYENS
+   ============================================================ */
+
+@media (max-width: 1100px) {
+    #content {
+        padding: 20px !important;
+    }
+
+    #content h1 {
+        font-size: 1.35rem !important;
+    }
+
+    .module table th,
+    .module table td {
+        padding: 10px 12px !important;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE : TABLETTES ET MOBILES
+   ============================================================ */
+
+@media (max-width: 767px) {
+    #header {
+        padding: 12px 15px !important;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    #branding h1,
+    #branding h1 a:link,
+    #branding h1 a:visited {
+        font-size: 0.92rem !important;
+    }
+
+    #user-tools {
+        font-size: 0.73rem !important;
+        margin-left: 0 !important;
+    }
+
+    div.breadcrumbs {
+        padding: 10px 15px !important;
+    }
+
+    #content {
+        padding: 16px 12px !important;
+    }
+
+    #content h1 {
+        font-size: 1.2rem !important;
+    }
+
+    .module,
+    #content-related {
+        margin-bottom: 15px !important;
+    }
+
+    .module table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .module table th,
+    .module table td {
+        padding: 10px !important;
+    }
+
+    .form-row {
+        padding: 12px !important;
+    }
+
+    .submit-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .submit-row input {
+        flex: 1 1 auto;
+    }
+}
+
+/* ============================================================
+   ECRANS COMPACTS
+   ============================================================ */
+
+@media (max-width: 420px) {
+    #branding h1,
+    #branding h1 a:link,
+    #branding h1 a:visited {
+        font-size: 0.82rem !important;
+    }
+
+    #user-tools {
+        line-height: 1.7;
+    }
+
+    .button,
+    input[type="submit"],
+    input[type="button"],
+    .submit-row input {
+        padding: 8px 12px !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+/* ============================================================
+   ACCESSIBILITE : REDUCTION DES ANIMATIONS
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
